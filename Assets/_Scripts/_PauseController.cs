@@ -1,0 +1,80 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class _PauseController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private _GameManager gameManager;
+    [SerializeField] private GameObject pausePanel;
+
+    private bool isPaused;
+
+    public bool IsPaused => isPaused;
+
+    private void Awake()
+    {
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(false);
+        }
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            TogglePause();
+        }
+    }
+
+    public void TogglePause()
+    {
+        if (gameManager != null && gameManager.IsGameOver)
+        {
+            return;
+        }
+
+        if (isPaused)
+        {
+            ResumeGame();
+        }
+        else
+        {
+            PauseGame();
+        }
+    }
+
+    public void PauseGame()
+    {
+        if (isPaused || (gameManager != null && gameManager.IsGameOver))
+        {
+            return;
+        }
+
+        isPaused = true;
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(true);
+        }
+
+        Time.timeScale = 0f;
+    }
+
+    public void ResumeGame()
+    {
+        if (!isPaused || (gameManager != null && gameManager.IsGameOver))
+        {
+            return;
+        }
+
+        isPaused = false;
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(false);
+        }
+
+        Time.timeScale = 1f;
+    }
+}
