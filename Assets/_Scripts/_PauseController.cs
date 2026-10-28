@@ -52,6 +52,7 @@ public class _PauseController : MonoBehaviour
         }
 
         isPaused = true;
+        gameManager?.SetPlayerPaused(true);
 
         if (pausePanel != null)
         {
@@ -69,6 +70,7 @@ public class _PauseController : MonoBehaviour
         }
 
         isPaused = false;
+        gameManager?.SetPlayerPaused(false);
 
         if (pausePanel != null)
         {

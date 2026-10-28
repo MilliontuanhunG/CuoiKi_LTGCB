@@ -6,15 +6,10 @@ public class _ScoreManager : MonoBehaviour
     private const string HighScoreKey = "HighScore";
 
     [Header("References")]
-    [SerializeField] private Transform player;
+    [SerializeField] private _WorldScroller worldScroller;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text highScoreText;
 
-    [Header("Scoring")]
-    [SerializeField] private float pointsPerWorldUnit = 10f;
-
-    private float startingHeight;
-    private float highestHeight;
     private int heightScore;
     private int bonusScore;
     private int currentScore;
@@ -26,14 +21,18 @@ public class _ScoreManager : MonoBehaviour
 
     private void Start()
     {
-        if (player == null)
+        if (worldScroller == null)
         {
+            worldScroller = _WorldScroller.Instance;
+        }
+
+        if (worldScroller == null || worldScroller.Config == null)
+        {
+            Debug.LogError("Score Manager chưa tìm thấy World Scroller hợp lệ.", this);
             enabled = false;
             return;
         }
 
-        startingHeight = player.position.y;
-        highestHeight = startingHeight;
         highScore = PlayerPrefs.GetInt(HighScoreKey, 0);
         RefreshUI();
     }
@@ -45,8 +44,8 @@ public class _ScoreManager : MonoBehaviour
             return;
         }
 
-        highestHeight = Mathf.Max(highestHeight, player.position.y);
-        int newHeightScore = Mathf.FloorToInt((highestHeight - startingHeight) * pointsPerWorldUnit);
+        int heightMeters = Mathf.FloorToInt(worldScroller.HeightMeters);
+        int newHeightScore = heightMeters * worldScroller.Config.HeightPointsPerMeter;
 
         if (newHeightScore == heightScore)
         {
@@ -80,8 +79,6 @@ public class _ScoreManager : MonoBehaviour
 
     public void ResetScore()
     {
-        startingHeight = player.position.y;
-        highestHeight = startingHeight;
         heightScore = 0;
         bonusScore = 0;
         currentScore = 0;

@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class _VerticalCameraFollow : MonoBehaviour
 {
+    [SerializeField] private bool followTarget;
     [SerializeField] private Transform target;
     [SerializeField] private float verticalOffset = 2f;
     [SerializeField] private float smoothTime = 0.15f;
@@ -22,7 +23,7 @@ public class _VerticalCameraFollow : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (target == null)
+        if (!followTarget || target == null)
         {
             return;
         }

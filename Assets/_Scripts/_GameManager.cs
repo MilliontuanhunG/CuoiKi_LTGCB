@@ -19,6 +19,14 @@ public class _GameManager : MonoBehaviour
 
     public bool IsGameOver => isGameOver;
 
+    public void SetPlayerPaused(bool isPaused)
+    {
+        if (!isGameOver && player != null)
+        {
+            player.SetPaused(isPaused);
+        }
+    }
+
     private void Awake()
     {
         QualitySettings.vSyncCount = 0;
@@ -40,6 +48,11 @@ public class _GameManager : MonoBehaviour
     }
 
     public void EnemyDefeated(int bonusPoints)
+    {
+        AddBonusPoints(bonusPoints);
+    }
+
+    public void AddBonusPoints(int bonusPoints)
     {
         if (!isGameOver && scoreManager != null)
         {

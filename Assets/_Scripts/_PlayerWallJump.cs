@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,85 +8,115 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 public class _PlayerWallJump : MonoBehaviour
 {
-    [Header("Climbing")]
-    [SerializeField] private float climbSpeed = 3.5f;
+    public enum MovementState
+    {
+        WallRunning,
+        Jumping,
+        Landing,
+        Paused,
+        Dead
+    }
+
+    [Header("Configuration")]
+    [SerializeField] private _GameplayConfig gameplayConfig;
+
+    [Header("Starting Side")]
     [SerializeField] private bool startsOnLeftWall = true;
-
-    [Header("Jump")]
-    [SerializeField] private float horizontalJumpSpeed = 9f;
-    [SerializeField] private float verticalJumpSpeed = 8f;
-    [SerializeField] private float jumpingGravity = 4f;
-    [SerializeField] private float jumpCooldown = 0.12f;
-
-    private Rigidbody2D body;
-    private Collider2D playerCollider;
-    private SpriteRenderer spriteRenderer;
-    private bool isAttachedToWall;
-    private bool isOnLeftWall;
-    private bool isAlive = true;
-    private float nextAllowedJumpTime;
-    private float nextAllowedWallAttachTime;
-    private Collider2D attachedWall;
-
-    private const float WallReattachDelay = 0.06f;
-    private const float WallSkin = 0.005f;
-    private readonly RaycastHit2D[] wallCastHits = new RaycastHit2D[8];
 
     private readonly List<RaycastResult> uiRaycastResults = new();
 
-    public bool IsAttachedToWall => isAttachedToWall;
-    public bool IsAlive => isAlive;
+    private Rigidbody2D body;
+    private BoxCollider2D bodyCollider;
+    private SpriteRenderer spriteRenderer;
+    private Vector2 bodyColliderBaseOffset;
+
+    [Header("Runtime State (Read Only While Playing)")]
+    [SerializeField] private MovementState currentState;
+
+    private MovementState stateBeforePause;
+    private bool isOnLeftWall;
+    private Vector2 jumpStartPosition;
+    private Vector2 jumpTargetPosition;
+    private float jumpElapsedTime;
+    private float fixedVerticalPosition;
+
+    public bool IsAttachedToWall =>
+        currentState == MovementState.WallRunning ||
+        currentState == MovementState.Landing;
+
+    public bool IsAlive => currentState != MovementState.Dead;
+    public bool IsJumping => currentState == MovementState.Jumping;
+    public bool IsOnLeftWall => isOnLeftWall;
+    public MovementState CurrentState => currentState;
+    public _GameplayConfig Config => gameplayConfig;
+    public Collider2D BodyCollider => bodyCollider;
+    public float JumpNormalizedTime => gameplayConfig == null
+        ? 0f
+        : Mathf.Clamp01(jumpElapsedTime / gameplayConfig.JumpDuration);
+    public float JumpDirection => isOnLeftWall ? 1f : -1f;
+
+    public event Action JumpStarted;
+    public event Action JumpCompleted;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        playerCollider = GetComponent<Collider2D>();
+        bodyCollider = GetComponent<BoxCollider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
+        if (bodyCollider != null)
+        {
+            bodyColliderBaseOffset = bodyCollider.offset;
+        }
+
+        if (gameplayConfig == null)
+        {
+            Debug.LogError("Player Wall Jump chưa được gán Gameplay Config.", this);
+            enabled = false;
+            return;
+        }
+
         body.freezeRotation = true;
+        body.gravityScale = 0f;
+        body.linearVelocity = Vector2.zero;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         body.interpolation = RigidbodyInterpolation2D.Interpolate;
+
         isOnLeftWall = startsOnLeftWall;
-        AttachToWall();
+        AlignVerticalPositionToViewport();
+        AlignWithCurrentWall();
+        ChangeState(MovementState.WallRunning);
     }
 
     private void Update()
     {
-        if (!isAlive)
+        if (currentState == MovementState.WallRunning && JumpWasPressed())
         {
-            return;
-        }
-
-        if (isAttachedToWall && JumpWasPressed() && Time.time >= nextAllowedJumpTime)
-        {
-            JumpToOppositeWall();
+            BeginJump();
         }
     }
 
     private void FixedUpdate()
     {
-        if (!isAlive)
+        switch (currentState)
         {
-            return;
-        }
+            case MovementState.WallRunning:
+                HoldWallPosition();
+                break;
 
-        if (!isAttachedToWall)
-        {
-            ProbeForWallBeforePhysicsStep();
-        }
+            case MovementState.Jumping:
+                UpdateJump();
+                break;
 
-        if (isAttachedToWall)
-        {
-            SnapToAttachedWall();
-            body.linearVelocity = Vector2.up * climbSpeed;
+            case MovementState.Landing:
+                FinishLanding();
+                break;
         }
     }
 
     private bool JumpWasPressed()
     {
-        bool keyboardPressed = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
-
-        if (keyboardPressed)
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             return true;
         }
@@ -130,111 +161,122 @@ public class _PlayerWallJump : MonoBehaviour
         return false;
     }
 
-    private void JumpToOppositeWall()
+    private void BeginJump()
     {
-        isAttachedToWall = false;
-        body.gravityScale = jumpingGravity;
+        jumpElapsedTime = 0f;
+        jumpStartPosition = body.position;
 
-        float direction = isOnLeftWall ? 1f : -1f;
-        body.linearVelocity = new Vector2(direction * horizontalJumpSpeed, verticalJumpSpeed);
-        nextAllowedJumpTime = Time.time + jumpCooldown;
-        nextAllowedWallAttachTime = Time.time + WallReattachDelay;
-        attachedWall = null;
+        float targetX = isOnLeftWall
+            ? gameplayConfig.RightWallAnchorX
+            : gameplayConfig.LeftWallAnchorX;
+
+        jumpTargetPosition = new Vector2(targetX, fixedVerticalPosition);
+
+        body.linearVelocity = Vector2.zero;
+        ChangeState(MovementState.Jumping);
+        JumpStarted?.Invoke();
     }
 
-    private void OnCollisionEnter2D(Collision2D collision)
+    private void HoldWallPosition()
     {
-        TryAttachFromCollision(collision);
+        Vector2 heldPosition = body.position;
+        heldPosition.y = fixedVerticalPosition;
+        body.MovePosition(heldPosition);
     }
 
-    private void OnCollisionStay2D(Collision2D collision)
+    private void UpdateJump()
     {
-        if (!isAttachedToWall)
+        jumpElapsedTime += Time.fixedDeltaTime;
+        float normalizedTime = Mathf.Clamp01(jumpElapsedTime / gameplayConfig.JumpDuration);
+        float horizontalProgress = Mathf.SmoothStep(0f, 1f, normalizedTime);
+
+        Vector2 nextPosition = Vector2.Lerp(jumpStartPosition, jumpTargetPosition, horizontalProgress);
+        float arcOffset = 4f * gameplayConfig.JumpArcHeight * normalizedTime * (1f - normalizedTime);
+        nextPosition.y += arcOffset;
+        body.MovePosition(nextPosition);
+
+        if (normalizedTime >= 1f)
         {
-            TryAttachFromCollision(collision);
+            body.position = jumpTargetPosition;
+            isOnLeftWall = !isOnLeftWall;
+            ChangeState(MovementState.Landing);
         }
     }
 
-    private void TryAttachFromCollision(Collision2D collision)
+    private void FinishLanding()
     {
-        if (!isAlive || Time.time < nextAllowedWallAttachTime ||
-            !collision.gameObject.CompareTag("Wall"))
-        {
-            return;
-        }
-
-        ContactPoint2D contact = collision.GetContact(0);
-        if (Mathf.Abs(contact.normal.x) < 0.5f)
-        {
-            return;
-        }
-
-        attachedWall = collision.collider;
-        isOnLeftWall = contact.normal.x > 0f;
-        AttachToWall();
+        AlignWithCurrentWall();
+        ChangeState(MovementState.WallRunning);
+        JumpCompleted?.Invoke();
     }
 
-    private void ProbeForWallBeforePhysicsStep()
+    private void AlignWithCurrentWall()
     {
-        float horizontalSpeed = body.linearVelocity.x;
-        if (Time.time < nextAllowedWallAttachTime || Mathf.Abs(horizontalSpeed) < 0.01f)
-        {
-            return;
-        }
-
-        Vector2 direction = horizontalSpeed > 0f ? Vector2.right : Vector2.left;
-        float distance = Mathf.Abs(horizontalSpeed) * Time.fixedDeltaTime + WallSkin;
-        int hitCount = playerCollider.Cast(direction, wallCastHits, distance, true);
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            RaycastHit2D hit = wallCastHits[i];
-            if (hit.collider == null || hit.collider.isTrigger || !hit.collider.CompareTag("Wall"))
-            {
-                continue;
-            }
-
-            attachedWall = hit.collider;
-            isOnLeftWall = direction.x < 0f;
-            body.position = hit.centroid;
-            AttachToWall();
-            return;
-        }
-    }
-
-    private void AttachToWall()
-    {
-        isAttachedToWall = true;
-        body.gravityScale = 0f;
-        body.linearVelocity = Vector2.up * climbSpeed;
+        Vector2 alignedPosition = body.position;
+        alignedPosition.x = isOnLeftWall
+            ? gameplayConfig.LeftWallAnchorX
+            : gameplayConfig.RightWallAnchorX;
+        body.position = alignedPosition;
 
         if (spriteRenderer != null)
         {
             spriteRenderer.flipX = !isOnLeftWall;
         }
+
+        if (bodyCollider != null)
+        {
+            Vector2 offset = bodyColliderBaseOffset;
+            offset.x = Mathf.Abs(offset.x) * (isOnLeftWall ? -1f : 1f);
+            bodyCollider.offset = offset;
+        }
     }
 
-    private void SnapToAttachedWall()
+    private void AlignVerticalPositionToViewport()
     {
-        if (attachedWall == null || playerCollider == null)
+        Camera gameplayCamera = Camera.main;
+        if (gameplayCamera == null)
+        {
+            fixedVerticalPosition = body.position.y;
+            return;
+        }
+
+        float depthFromCamera = Mathf.Abs(transform.position.z - gameplayCamera.transform.position.z);
+        Vector3 viewportPoint = new(
+            0.5f,
+            gameplayConfig.PlayerViewportHeight,
+            depthFromCamera
+        );
+
+        fixedVerticalPosition = gameplayCamera.ViewportToWorldPoint(viewportPoint).y;
+        body.position = new Vector2(body.position.x, fixedVerticalPosition);
+    }
+
+    private void ChangeState(MovementState newState)
+    {
+        currentState = newState;
+    }
+
+    public void SetPaused(bool shouldPause)
+    {
+        if (currentState == MovementState.Dead)
         {
             return;
         }
 
-        Bounds wallBounds = attachedWall.bounds;
-        float playerHalfWidth = playerCollider.bounds.extents.x;
-        float targetX = isOnLeftWall
-            ? wallBounds.max.x + playerHalfWidth + WallSkin
-            : wallBounds.min.x - playerHalfWidth - WallSkin;
-
-        body.position = new Vector2(targetX, body.position.y);
+        if (shouldPause && currentState != MovementState.Paused)
+        {
+            stateBeforePause = currentState;
+            ChangeState(MovementState.Paused);
+        }
+        else if (!shouldPause && currentState == MovementState.Paused)
+        {
+            ChangeState(stateBeforePause);
+        }
     }
 
     public void Die()
     {
-        isAlive = false;
-        isAttachedToWall = false;
-        attachedWall = null;
+        ChangeState(MovementState.Dead);
         body.linearVelocity = Vector2.zero;
         body.simulated = false;
     }

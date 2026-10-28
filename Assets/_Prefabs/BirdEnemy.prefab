@@ -171,7 +171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2a2cb03273547d4eac47c68324e68c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_EnemyPatrol
-  defeatedBonus: 100
+  defeatedBonus: 75
   moveSpeed: 5
   leftLimit: -1.65
   rightLimit: 1.65
