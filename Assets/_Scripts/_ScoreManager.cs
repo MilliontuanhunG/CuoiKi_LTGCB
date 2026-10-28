@@ -28,7 +28,6 @@ public class _ScoreManager : MonoBehaviour
     {
         if (player == null)
         {
-            Debug.LogError("Score Manager chưa được gán Player.", this);
             enabled = false;
             return;
         }

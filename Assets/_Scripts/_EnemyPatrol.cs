@@ -76,7 +76,6 @@ public class _EnemyPatrol : MonoBehaviour
 
         if (_GameManager.Instance == null)
         {
-            Debug.LogError("Không tìm thấy _GameManager trong scene.", this);
             return;
         }
 

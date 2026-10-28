@@ -22,7 +22,6 @@ public class _EnemySpawner : MonoBehaviour
     {
         if (enemyPrefab == null || gameplayCamera == null)
         {
-            Debug.LogError("Enemy Spawner chưa được gán Enemy Prefab hoặc Gameplay Camera.", this);
             enabled = false;
             return;
         }
@@ -35,7 +34,6 @@ public class _EnemySpawner : MonoBehaviour
     {
         float cameraTop = gameplayCamera.transform.position.y + gameplayCamera.orthographicSize;
 
-        // Dùng while để vẫn sinh đủ quái nếu camera tiến lên rất nhanh.
         while (cameraTop + spawnAheadDistance >= nextSpawnHeight)
         {
             SpawnEnemy(nextSpawnHeight);
