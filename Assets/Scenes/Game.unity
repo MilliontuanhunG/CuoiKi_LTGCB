@@ -1856,7 +1856,7 @@ MonoBehaviour:
   wallX: 1.87
   minimumVerticalGap: 3
   maximumVerticalGap: 5
-  crawlerSpawnChance: 1
+  crawlerSpawnChance: 0.35
 --- !u!1 &737901555
 GameObject:
   m_ObjectHideFlags: 0

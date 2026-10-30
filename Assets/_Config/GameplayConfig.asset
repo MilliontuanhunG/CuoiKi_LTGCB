@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0e3966ac8e3cd549b53a8bd9e99199b, type: 3}
   m_Name: GameplayConfig
   m_EditorClassIdentifier: Assembly-CSharp::_GameplayConfig
-  jumpDuration: 0.42
+  jumpDuration: 0.3
   jumpArcHeight: 0.55
   leftWallAnchorX: -1.75
   rightWallAnchorX: 1.75
