@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameplayConfig
   m_EditorClassIdentifier: Assembly-CSharp::_GameplayConfig
   jumpDuration: 0.3
-  jumpArcHeight: 0.55
+  jumpArcHeight: 0.3
   leftWallAnchorX: -1.75
   rightWallAnchorX: 1.75
   playerViewportHeight: 0.375

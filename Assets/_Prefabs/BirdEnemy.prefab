@@ -172,10 +172,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_EnemyPatrol
   defeatedBonus: 75
-  moveSpeed: 5
-  leftLimit: -1.65
-  rightLimit: 1.65
-  destroyBelowCamera: 2
+  swoopDuration: 0.5
+  waitDuration: 1
+  waitingSideX: 1.35
+  waitingViewportY: 0.78
+  spawnOutsidePadding: 0.35
+  crossingInsetFromWall: 0
+  diveSpeed: 6
+  exitPadding: 0.25
+  currentState: 0
+  chosenRightWall: 0
+  stateElapsedTime: 0
 --- !u!95 &7687479771363215702
 Animator:
   serializedVersion: 7

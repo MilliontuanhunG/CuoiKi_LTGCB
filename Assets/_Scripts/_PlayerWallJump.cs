@@ -47,6 +47,7 @@ public class _PlayerWallJump : MonoBehaviour
     public bool IsAlive => currentState != MovementState.Dead;
     public bool IsJumping => currentState == MovementState.Jumping;
     public bool IsOnLeftWall => isOnLeftWall;
+    public float WallRunY => fixedVerticalPosition;
     public MovementState CurrentState => currentState;
     public _GameplayConfig Config => gameplayConfig;
     public Collider2D BodyCollider => bodyCollider;
@@ -166,6 +167,10 @@ public class _PlayerWallJump : MonoBehaviour
         jumpElapsedTime = 0f;
         jumpStartPosition = body.position;
 
+        // Sprite nhay nam quanh tam Player, nen collider than cung phai o chinh giua.
+        // Offset theo phia tuong chi phu hop khi ninja dang bam tuong.
+        CenterBodyColliderForJump();
+
         float targetX = isOnLeftWall
             ? gameplayConfig.RightWallAnchorX
             : gameplayConfig.LeftWallAnchorX;
@@ -229,6 +234,18 @@ public class _PlayerWallJump : MonoBehaviour
             offset.x = Mathf.Abs(offset.x) * (isOnLeftWall ? -1f : 1f);
             bodyCollider.offset = offset;
         }
+    }
+
+    private void CenterBodyColliderForJump()
+    {
+        if (bodyCollider == null)
+        {
+            return;
+        }
+
+        Vector2 offset = bodyColliderBaseOffset;
+        offset.x = 0f;
+        bodyCollider.offset = offset;
     }
 
     private void AlignVerticalPositionToViewport()

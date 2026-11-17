@@ -10,14 +10,18 @@ public class _GameManager : MonoBehaviour
     [SerializeField] private _PlayerWallJump player;
     [SerializeField] private _ScoreManager scoreManager;
     [SerializeField] private _EnemySpawner enemySpawner;
+    [SerializeField] private _HazardSpawner hazardSpawner;
+    [SerializeField] private _PlayerDeathSequence playerDeathSequence;
 
     [Header("Game Over UI")]
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private TMP_Text finalScoreText;
 
     private bool isGameOver;
+    private bool isCountdownActive;
 
     public bool IsGameOver => isGameOver;
+    public bool IsCountdownActive => isCountdownActive;
 
     public void SetPlayerPaused(bool isPaused)
     {
@@ -25,6 +29,17 @@ public class _GameManager : MonoBehaviour
         {
             player.SetPaused(isPaused);
         }
+    }
+
+    public void SetCountdownActive(bool isActive)
+    {
+        if (isGameOver)
+        {
+            return;
+        }
+
+        isCountdownActive = isActive;
+        SetPlayerPaused(isActive);
     }
 
     private void Awake()
@@ -44,6 +59,11 @@ public class _GameManager : MonoBehaviour
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(false);
+        }
+
+        if (playerDeathSequence == null && player != null)
+        {
+            playerDeathSequence = player.GetComponent<_PlayerDeathSequence>();
         }
     }
 
@@ -68,6 +88,8 @@ public class _GameManager : MonoBehaviour
         }
 
         isGameOver = true;
+        isCountdownActive = false;
+        Time.timeScale = 1f;
 
         if (player != null)
         {
@@ -84,11 +106,27 @@ public class _GameManager : MonoBehaviour
             enemySpawner.enabled = false;
         }
 
+        if (hazardSpawner != null)
+        {
+            hazardSpawner.enabled = false;
+        }
+
+        FreezeWorldAndThreats();
+
         if (finalScoreText != null && scoreManager != null)
         {
             finalScoreText.text = $"SCORE: {scoreManager.CurrentScore}";
         }
 
+        if (playerDeathSequence == null ||
+            !playerDeathSequence.BeginDeathSequence(CompleteGameOver))
+        {
+            CompleteGameOver();
+        }
+    }
+
+    private void CompleteGameOver()
+    {
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(true);
@@ -97,10 +135,50 @@ public class _GameManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    private static void FreezeWorldAndThreats()
+    {
+        if (_WorldScroller.Instance != null)
+        {
+            _WorldScroller.Instance.enabled = false;
+        }
+
+        foreach (_EnemyPatrol enemy in FindObjectsByType<_EnemyPatrol>())
+        {
+            FreezeThreat(enemy);
+        }
+
+        foreach (_CrawlerEnemy crawler in FindObjectsByType<_CrawlerEnemy>())
+        {
+            FreezeThreat(crawler);
+        }
+
+        foreach (_UnstablePanel panel in FindObjectsByType<_UnstablePanel>())
+        {
+            FreezeThreat(panel);
+        }
+    }
+
+    private static void FreezeThreat(Behaviour threat)
+    {
+        threat.enabled = false;
+
+        Animator threatAnimator = threat.GetComponent<Animator>();
+        if (threatAnimator != null)
+        {
+            threatAnimator.speed = 0f;
+        }
+    }
+
     public void RestartGame()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Main");
     }
 
     private void OnDestroy()

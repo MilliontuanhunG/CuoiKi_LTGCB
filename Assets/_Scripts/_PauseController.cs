@@ -29,7 +29,8 @@ public class _PauseController : MonoBehaviour
 
     public void TogglePause()
     {
-        if (gameManager != null && gameManager.IsGameOver)
+        if (gameManager != null &&
+            (gameManager.IsGameOver || gameManager.IsCountdownActive))
         {
             return;
         }
@@ -46,7 +47,9 @@ public class _PauseController : MonoBehaviour
 
     public void PauseGame()
     {
-        if (isPaused || (gameManager != null && gameManager.IsGameOver))
+        if (isPaused ||
+            (gameManager != null &&
+             (gameManager.IsGameOver || gameManager.IsCountdownActive)))
         {
             return;
         }

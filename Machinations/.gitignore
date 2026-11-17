@@ -1,0 +1,6 @@
+# Public frontend files downloaded only to diagnose clipboard compatibility.
+app-shell.html
+public-shell.html
+app-index.js
+editor-index.js
+app-runtime-tail.txt

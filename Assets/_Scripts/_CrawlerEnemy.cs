@@ -19,6 +19,7 @@ public class _CrawlerEnemy : _DamageableTarget
     private bool perfectClaimed;
 
     public bool IsOnLeftWall => !isOnRightWall;
+    public bool IsOnRightWall => isOnRightWall;
 
     private void Awake()
     {
