@@ -224,6 +224,7 @@ public class _EnemyPatrol : _DamageableTarget
 
         if (pendingBodyCollision.IsAlive && _GameManager.Instance != null)
         {
+            _GameAudio.Instance?.PlayBirdHit();
             _GameManager.Instance.TriggerGameOver();
         }
 
@@ -238,6 +239,7 @@ public class _EnemyPatrol : _DamageableTarget
         }
 
         isDefeated = true;
+        _GameAudio.Instance?.PlayBirdHit();
 
         if (_GameManager.Instance != null)
         {

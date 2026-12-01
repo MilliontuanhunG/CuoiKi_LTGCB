@@ -3140,7 +3140,7 @@ GameObject:
   - component: {fileID: 1636475044}
   - component: {fileID: 1636475043}
   m_Layer: 5
-  m_Name: Pause_RestartButton
+  m_Name: OptionButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3210,9 +3210,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2131879903}
-        m_TargetAssemblyTypeName: _GameManager, Assembly-CSharp
-        m_MethodName: RestartGame
+      - m_Target: {fileID: 2131879904}
+        m_TargetAssemblyTypeName: _PauseController, Assembly-CSharp
+        m_MethodName: OpenOptions
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3317,7 +3317,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RESTART
+  m_text: OPTIONS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4143,6 +4143,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_PauseController
   gameManager: {fileID: 2131879903}
   pausePanel: {fileID: 998478007}
+  optionsSceneName: Options
 --- !u!114 &2131879905
 MonoBehaviour:
   m_ObjectHideFlags: 0

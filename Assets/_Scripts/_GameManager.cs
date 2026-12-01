@@ -88,6 +88,7 @@ public class _GameManager : MonoBehaviour
         }
 
         isGameOver = true;
+        _GameAudio.Instance?.PlayFall();
         isCountdownActive = false;
         Time.timeScale = 1f;
 

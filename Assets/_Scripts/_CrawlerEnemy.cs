@@ -102,6 +102,7 @@ public class _CrawlerEnemy : _DamageableTarget
 
         if (pendingBodyCollision.IsAlive && _GameManager.Instance != null)
         {
+            _GameAudio.Instance?.PlayCrawlerHit();
             _GameManager.Instance.TriggerGameOver();
         }
 

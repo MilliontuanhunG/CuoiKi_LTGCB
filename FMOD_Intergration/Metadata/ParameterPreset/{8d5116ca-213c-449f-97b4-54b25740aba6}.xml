@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{8d5116ca-213c-449f-97b4-54b25740aba6}">
+		<property name="name">
+			<value>RunIntensity</value>
+		</property>
+		<relationship name="folder">
+			<destination>{6022565d-32a7-46ae-bf21-eed80f11e75d}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{a058b60a-98bf-4c43-ac29-3d2b7a63a645}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{a058b60a-98bf-4c43-ac29-3d2b7a63a645}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{26ed9a2b-867b-477f-81f8-8e72eb61f8e5}">
+		<property name="assetPath">
+			<value>fall.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>22.0499992</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>4.0809070294784577</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{3e0c9e49-55dd-47b6-8a22-507732480fed}</destination>
+		</relationship>
+	</object>
+</objects>

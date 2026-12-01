@@ -1,13 +1,20 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class _PauseController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private _GameManager gameManager;
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private string optionsSceneName = "Options";
 
     private bool isPaused;
+    private bool isOptionsOpen;
+    private GameObject hiddenCamera;
+    private GameObject hiddenCanvas;
+    private GameObject hiddenEventSystem;
 
     public bool IsPaused => isPaused;
 
@@ -29,8 +36,9 @@ public class _PauseController : MonoBehaviour
 
     public void TogglePause()
     {
-        if (gameManager != null &&
-            (gameManager.IsGameOver || gameManager.IsCountdownActive))
+        if (isOptionsOpen ||
+            (gameManager != null &&
+             (gameManager.IsGameOver || gameManager.IsCountdownActive)))
         {
             return;
         }
@@ -67,7 +75,7 @@ public class _PauseController : MonoBehaviour
 
     public void ResumeGame()
     {
-        if (!isPaused || (gameManager != null && gameManager.IsGameOver))
+        if (!isPaused || isOptionsOpen || (gameManager != null && gameManager.IsGameOver))
         {
             return;
         }
@@ -81,5 +89,68 @@ public class _PauseController : MonoBehaviour
         }
 
         Time.timeScale = 1f;
+    }
+
+    public void OpenOptions()
+    {
+        if (!isPaused || isOptionsOpen)
+        {
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(optionsSceneName))
+        {
+            Debug.LogWarning($"Scene '{optionsSceneName}' is not enabled in the build.", this);
+            return;
+        }
+
+        isOptionsOpen = true;
+        SceneManager.sceneUnloaded += OnOptionsSceneUnloaded;
+
+        // Keep the run paused and loaded, but let Options own rendering and UI input.
+        hiddenCamera = HideSourceObject(Camera.main);
+        hiddenEventSystem = HideSourceObject(EventSystem.current);
+        Canvas canvas = pausePanel != null ? pausePanel.GetComponentInParent<Canvas>() : null;
+        hiddenCanvas = HideSourceObject(canvas != null ? canvas.rootCanvas : null);
+
+        if (SceneManager.LoadSceneAsync(optionsSceneName, LoadSceneMode.Additive) == null)
+        {
+            RestorePauseScreen();
+        }
+    }
+
+    private GameObject HideSourceObject(Component source)
+    {
+        if (source == null || source.gameObject.scene != gameObject.scene)
+        {
+            return null;
+        }
+
+        source.gameObject.SetActive(false);
+        return source.gameObject;
+    }
+
+    private void OnOptionsSceneUnloaded(Scene scene)
+    {
+        if (scene.name == optionsSceneName)
+        {
+            RestorePauseScreen();
+        }
+    }
+
+    private void RestorePauseScreen()
+    {
+        SceneManager.sceneUnloaded -= OnOptionsSceneUnloaded;
+
+        if (hiddenCamera != null) hiddenCamera.SetActive(true);
+        if (hiddenCanvas != null) hiddenCanvas.SetActive(true);
+        if (hiddenEventSystem != null) hiddenEventSystem.SetActive(true);
+
+        isOptionsOpen = false;
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneUnloaded -= OnOptionsSceneUnloaded;
     }
 }

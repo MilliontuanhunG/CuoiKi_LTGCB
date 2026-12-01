@@ -20,8 +20,8 @@ MonoBehaviour:
   attackWindowStart: 0.05
   attackWindowEnd: 0.95
   startingScrollSpeed: 3
-  maximumScrollSpeed: 5
-  speedIncreasePer100Meters: 0.03
+  maximumScrollSpeed: 10
+  speedIncreasePer100Meters: 0.25
   worldUnitsPerMeter: 1
   heightPointsPerMeter: 10
   perfectJumpWindow: 0.35
