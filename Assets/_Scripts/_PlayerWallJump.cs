@@ -29,6 +29,7 @@ public class _PlayerWallJump : MonoBehaviour
     private BoxCollider2D bodyCollider;
     private SpriteRenderer spriteRenderer;
     private Vector2 bodyColliderBaseOffset;
+    private _RigBodyGeometry rigBody;
 
     [Header("Runtime State (Read Only While Playing)")]
     [SerializeField] private MovementState currentState;
@@ -45,12 +46,30 @@ public class _PlayerWallJump : MonoBehaviour
         currentState == MovementState.Landing;
 
     public bool IsAlive => currentState != MovementState.Dead;
+    public _StreakBoost Boost { get; private set; }
+    public bool IsBoosting => Boost && Boost.Active;
     public bool IsJumping => currentState == MovementState.Jumping;
     public bool IsOnLeftWall => isOnLeftWall;
     public float WallRunY => fixedVerticalPosition;
     public MovementState CurrentState => currentState;
     public _GameplayConfig Config => gameplayConfig;
     public Collider2D BodyCollider => bodyCollider;
+    public Bounds BodyBounds => rigBody != null && rigBody.HasParts ? rigBody.Bounds : bodyCollider.bounds;
+    public bool BodyWithinDistance(Collider2D target, float limit)
+    {
+        if (rigBody != null && rigBody.HasParts) return rigBody.WithinDistance(target, limit);
+        var gap = bodyCollider.Distance(target);
+        return gap.isValid && gap.distance <= limit;
+    }
+
+    // A sword and a hurtbox can share a Rigidbody2D. Only the latter can take damage.
+    public static bool TryGetBodyOwner(Collider2D hit, out _PlayerWallJump player)
+    {
+        player = null;
+        var rb = hit.attachedRigidbody;
+        return rb && rb.TryGetComponent(out player) &&
+               (hit == player.bodyCollider || (player.rigBody != null && player.rigBody.Owns(hit)));
+    }
     public float JumpNormalizedTime => gameplayConfig == null
         ? 0f
         : Mathf.Clamp01(jumpElapsedTime / gameplayConfig.JumpDuration);
@@ -58,16 +77,25 @@ public class _PlayerWallJump : MonoBehaviour
 
     public event Action JumpStarted;
     public event Action JumpCompleted;
+    internal bool JumpLocked { get; set; }
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        Boost = GetComponent<_StreakBoost>();
         bodyCollider = GetComponent<BoxCollider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         if (bodyCollider != null)
         {
             bodyColliderBaseOffset = bodyCollider.offset;
+            var visuals = GetComponent<_PlayerAnimationController>();
+            if (visuals && visuals.GameplayRig)
+            {
+                rigBody = new _RigBodyGeometry(visuals.GameplayRig);
+                // Keep the authored offset as the visual wall anchor and legacy fallback.
+                if (rigBody.HasParts) bodyCollider.enabled = false;
+            }
         }
 
         if (gameplayConfig == null)
@@ -91,7 +119,7 @@ public class _PlayerWallJump : MonoBehaviour
 
     private void Update()
     {
-        if (currentState == MovementState.WallRunning && JumpWasPressed())
+        if (!JumpLocked && currentState == MovementState.WallRunning && JumpWasPressed())
         {
             BeginJump();
         }
@@ -205,6 +233,8 @@ public class _PlayerWallJump : MonoBehaviour
             body.position = jumpTargetPosition;
             isOnLeftWall = !isOnLeftWall;
             ChangeState(MovementState.Landing);
+            // Protect the landing physics step itself, before JumpCompleted.
+            if (Boost) Boost.OnLanded();
         }
     }
 
@@ -294,6 +324,7 @@ public class _PlayerWallJump : MonoBehaviour
     public void Die()
     {
         ChangeState(MovementState.Dead);
+        if (Boost) Boost.Clear();
         body.linearVelocity = Vector2.zero;
         body.simulated = false;
     }

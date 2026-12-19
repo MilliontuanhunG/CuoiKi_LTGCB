@@ -16,12 +16,22 @@ public class _GameManager : MonoBehaviour
     [Header("Game Over UI")]
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private TMP_Text finalScoreText;
+    [SerializeField] private _LosePopup losePopup;
 
     private bool isGameOver;
     private bool isCountdownActive;
+    private bool leavingScene;
+    private int goldBeforeReward;
 
     public bool IsGameOver => isGameOver;
     public bool IsCountdownActive => isCountdownActive;
+    internal _TutorialDirector Training { get; private set; }
+
+    internal void StartTraining(_TutorialDirector tutorial)
+    {
+        Training = tutorial;
+        scoreManager.BeginPractice();
+    }
 
     public void SetPlayerPaused(bool isPaused)
     {
@@ -42,11 +52,16 @@ public class _GameManager : MonoBehaviour
         SetPlayerPaused(isActive);
     }
 
-    private void Awake()
+    // Applies even when starting the app (or Play Mode) in a menu scene.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void ConfigureFrameRate()
     {
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 60;
+    }
 
+    private void Awake()
+    {
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -67,21 +82,37 @@ public class _GameManager : MonoBehaviour
         }
     }
 
-    public void EnemyDefeated(int bonusPoints)
+    public void EnemyDefeated(int bonusPoints, _SpawnPatternSet.Threat kind, Sprite icon)
     {
-        AddBonusPoints(bonusPoints);
+        if (isGameOver || player.IsBoosting || scoreManager == null) return;
+        if (Training) Training.OnDefeat(kind);
+        if (kind == _SpawnPatternSet.Threat.Crawler || kind == _SpawnPatternSet.Threat.Sentinel)
+            scoreManager.RecordPerfect();
+        scoreManager.RecordSwordKill();
+        scoreManager.AddPoints(bonusPoints);
+        if (player.Boost) player.Boost.RecordKill(kind, icon);
     }
 
-    public void AddBonusPoints(int bonusPoints)
+    public void ShieldBroken()
     {
-        if (!isGameOver && scoreManager != null)
-        {
-            scoreManager.AddPoints(bonusPoints);
-        }
+        if (!isGameOver && scoreManager != null) scoreManager.RecordShieldBreak();
     }
 
     public void TriggerGameOver()
     {
+        // A flying threat has no wall of its own: use the side occupied at impact.
+        bool left = player == null || player.Config == null || player.transform.position.x <
+            (player.Config.LeftWallAnchorX + player.Config.RightWallAnchorX) * 0.5f;
+        TriggerGameOverAtWall(left);
+    }
+
+    public void TriggerGameOverAtWall(bool impactOnLeft)
+    {
+        if (Training)
+        {
+            Training.OnMiss();
+            return;
+        }
         if (isGameOver)
         {
             return;
@@ -97,6 +128,7 @@ public class _GameManager : MonoBehaviour
             player.Die();
         }
 
+        goldBeforeReward = _PlayerResources.Gold;
         if (scoreManager != null)
         {
             scoreManager.StopScoring();
@@ -120,7 +152,7 @@ public class _GameManager : MonoBehaviour
         }
 
         if (playerDeathSequence == null ||
-            !playerDeathSequence.BeginDeathSequence(CompleteGameOver))
+            !playerDeathSequence.BeginDeathSequence(CompleteGameOver, impactOnLeft))
         {
             CompleteGameOver();
         }
@@ -128,12 +160,10 @@ public class _GameManager : MonoBehaviour
 
     private void CompleteGameOver()
     {
-        if (gameOverPanel != null)
-        {
-            gameOverPanel.SetActive(true);
-        }
-
         Time.timeScale = 0f;
+        if (losePopup != null) losePopup.Show(goldBeforeReward, _PlayerResources.Gold,
+            scoreManager != null && scoreManager.HasNewHighScore);
+        else if (gameOverPanel != null) gameOverPanel.SetActive(true);
     }
 
     private static void FreezeWorldAndThreats()
@@ -172,12 +202,23 @@ public class _GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        if (Training && !leavingScene)
+        {
+            leavingScene = true;
+            Time.timeScale = 1f;
+            _StoryLaunch.AfterStory();
+            return;
+        }
+        if (leavingScene || !_PlayerResources.CanStartRun) return;
+        leavingScene = true;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(gameObject.scene.buildIndex);
     }
 
     public void ReturnToMainMenu()
     {
+        if (leavingScene) return;
+        leavingScene = true;
         Time.timeScale = 1f;
         SceneManager.LoadScene("Main");
     }

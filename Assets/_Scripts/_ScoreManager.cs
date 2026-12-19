@@ -4,6 +4,7 @@ using UnityEngine;
 public class _ScoreManager : MonoBehaviour
 {
     private const string HighScoreKey = "HighScore";
+    private static readonly Color32 RecordColor = new(0x3C, 0xA4, 0x4B, 0xFF);
 
     [Header("References")]
     [SerializeField] private _WorldScroller worldScroller;
@@ -14,10 +15,29 @@ public class _ScoreManager : MonoBehaviour
     private int bonusScore;
     private int currentScore;
     private int highScore;
+    private int bestBeforeRun;
+    private Color normalScoreColor;
     private bool isScoring = true;
+    private bool practice;
+    internal void BeginPractice()
+    {
+        practice = true;
+        isScoring = false;
+    }
+    private _RunCredits credits = new();
 
     public int CurrentScore => currentScore;
     public int HighScore => highScore;
+    public bool HasNewHighScore => currentScore > bestBeforeRun;
+
+    public void RecordShieldBreak() { if (isScoring) credits.RecordBreak(); }
+    public void RecordPerfect() { if (isScoring) credits.RecordPerfect(); }
+    public void RecordSwordKill() { if (isScoring) credits.RecordKill(); }
+
+    private void Awake()
+    {
+        if (scoreText != null) normalScoreColor = scoreText.color;
+    }
 
     private void Start()
     {
@@ -34,6 +54,7 @@ public class _ScoreManager : MonoBehaviour
         }
 
         highScore = PlayerPrefs.GetInt(HighScoreKey, 0);
+        bestBeforeRun = highScore;
         RefreshUI();
     }
 
@@ -73,12 +94,17 @@ public class _ScoreManager : MonoBehaviour
 
     public void StopScoring()
     {
+        if (!isScoring) return;
         isScoring = false;
+        if (worldScroller != null && worldScroller.Config != null)
+            credits.Deposit(worldScroller.HeightMeters, worldScroller.Config.ShieldBreakCreditPenalty);
         SaveHighScore();
     }
 
     public void ResetScore()
     {
+        credits = new _RunCredits();
+        bestBeforeRun = highScore;
         heightScore = 0;
         bonusScore = 0;
         currentScore = 0;
@@ -90,17 +116,19 @@ public class _ScoreManager : MonoBehaviour
     {
         if (scoreText != null)
         {
-            scoreText.text = $"SCORE: {currentScore}";
+            scoreText.text = currentScore.ToString();
+            scoreText.color = HasNewHighScore ? (Color)RecordColor : normalScoreColor;
         }
 
         if (highScoreText != null)
         {
-            highScoreText.text = $"BEST: {highScore}";
+            highScoreText.text = bestBeforeRun.ToString();
         }
     }
 
     private void SaveHighScore()
     {
+        if (practice) return;
         PlayerPrefs.SetInt(HighScoreKey, highScore);
         PlayerPrefs.Save();
     }

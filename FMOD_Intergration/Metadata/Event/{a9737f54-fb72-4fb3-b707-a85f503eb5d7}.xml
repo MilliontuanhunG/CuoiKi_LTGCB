@@ -115,10 +115,10 @@
 	</object>
 	<object class="LoopRegion" id="{8c3c7dea-82ba-4b37-a73d-37f3bdfc1052}">
 		<property name="position">
-			<value>95</value>
+			<value>0</value>
 		</property>
 		<property name="length">
-			<value>158.07428571428571</value>
+			<value>31.271999999999998</value>
 		</property>
 		<relationship name="timeline">
 			<destination>{62e292e7-c764-4a0f-a752-28227880dff4}</destination>

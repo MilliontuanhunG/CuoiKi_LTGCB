@@ -4,12 +4,15 @@ using FMODUnity;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 public sealed class _GameAudio : MonoBehaviour
 {
     private const string MusicVolumeKey = "Audio.MusicVolume";
     private const string LegacyMusicKey = "Audio.MusicEnabled";
-    private const string SoundKey = "Audio.SoundEnabled";
+    private const string LegacySoundKey = "Audio.SoundEnabled";
+    private const string SfxVolumeKey = "Audio.SfxVolume";
+    private const string MasterKey = "Audio.MasterEnabled";
     private const string MainMusicEvent = "event:/Background_Main_Music";
     private const string GameMusicEvent = "event:/Background_Gameplay_Music";
     private const string RunIntensityParameter = "RunIntensity";
@@ -37,8 +40,10 @@ public sealed class _GameAudio : MonoBehaviour
 
     public static _GameAudio Instance { get; private set; }
     public float MusicVolume { get; private set; }
+    public float SfxVolume { get; private set; }
     public bool SoundEnabled { get; private set; }
-    private bool musicVolumeDirty;
+    public event System.Action<bool> MasterChanged;
+    private bool volumesDirty;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Create()
@@ -55,7 +60,9 @@ public sealed class _GameAudio : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         float legacyVolume = PlayerPrefs.GetInt(LegacyMusicKey, 1) != 0 ? 1f : 0f;
         MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, legacyVolume));
-        SoundEnabled = PlayerPrefs.GetInt(SoundKey, 1) != 0;
+        SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumeKey,
+            PlayerPrefs.GetInt(LegacySoundKey, 1) != 0 ? 1f : 0f));
+        SoundEnabled = PlayerPrefs.GetInt(MasterKey, 1) != 0;
         SceneManager.sceneLoaded += BindSceneAudio;
     }
 
@@ -66,6 +73,8 @@ public sealed class _GameAudio : MonoBehaviour
             musicBus = RuntimeManager.GetBus("bus:/BG");
             soundBus = RuntimeManager.GetBus("bus:/SoundFX");
             musicBus.setVolume(MusicVolume);
+            musicBus.setMute(!SoundEnabled);
+            soundBus.setVolume(SfxVolume);
             soundBus.setMute(!SoundEnabled);
 
             wantsGameMusic = SceneManager.GetActiveScene().name == "Game";
@@ -98,7 +107,8 @@ public sealed class _GameAudio : MonoBehaviour
         {
             foreach (Button button in root.GetComponentsInChildren<Button>(true))
             {
-                button.onClick.AddListener(PlayButton);
+                if (!button.TryGetComponent<_MasterSoundButton>(out _))
+                    button.onClick.AddListener(PlayButton);
             }
 
             foreach (_PlayerWallJump player in root.GetComponentsInChildren<_PlayerWallJump>(true))
@@ -122,20 +132,30 @@ public sealed class _GameAudio : MonoBehaviour
         MusicVolume = volume;
         if (musicBus.isValid()) musicBus.setVolume(volume);
         PlayerPrefs.SetFloat(MusicVolumeKey, volume);
-        musicVolumeDirty = true;
+        volumesDirty = true;
     }
 
-    public void SaveMusicVolume()
+    public void SetSfxVolume(float volume)
     {
-        if (!musicVolumeDirty) return;
+        volume = Mathf.Clamp01(volume);
+        if (volume == SfxVolume) return;
+        SfxVolume = volume;
+        if (soundBus.isValid()) soundBus.setVolume(volume);
+        PlayerPrefs.SetFloat(SfxVolumeKey, volume);
+        volumesDirty = true;
+    }
+
+    public void SaveVolumes()
+    {
+        if (!volumesDirty) return;
 
         PlayerPrefs.Save();
-        musicVolumeDirty = false;
+        volumesDirty = false;
     }
 
     private void OnApplicationPause(bool paused)
     {
-        if (paused) SaveMusicVolume();
+        if (paused) SaveVolumes();
     }
 
     public void SetSoundEnabled(bool enabled)
@@ -145,7 +165,9 @@ public sealed class _GameAudio : MonoBehaviour
         ReleaseSoundOffFeedback();
         SoundEnabled = enabled;
         if (!enabled) StopFootsteps();
-        SaveSetting(SoundKey, enabled);
+        SaveSetting(MasterKey, enabled);
+        if (musicBus.isValid()) musicBus.setMute(!enabled);
+        MasterChanged?.Invoke(enabled);
         if (!soundBus.isValid()) return;
 
         if (enabled)
@@ -301,7 +323,7 @@ public sealed class _GameAudio : MonoBehaviour
         PlaySound("event:/jump");
     }
 
-    public void PlayBirdHit() => PlaySound("event:/hit_bird");
+    public void PlayDroneHit() => PlaySound("event:/hit_bird"); // Existing FMOD bank event.
 
     public void PlayCrawlerHit() => PlaySound("event:/hit_crawler");
 
@@ -317,10 +339,12 @@ public sealed class _GameAudio : MonoBehaviour
     private void UpdateFootsteps()
     {
         _GameManager game = _GameManager.Instance;
-        bool shouldPlay = SoundEnabled && soundBus.isValid() &&
-            Time.timeScale > 0f && game != null && !game.IsCountdownActive &&
+        // The opening overlay hides a stationary ninja; play the same loop
+        // during the hold so the transition to wall running does not restart it.
+        bool shouldPlay = SoundEnabled && soundBus.isValid() && game != null &&
             !game.IsGameOver && activePlayer != null && activePlayer.isActiveAndEnabled &&
-            activePlayer.CurrentState == _PlayerWallJump.MovementState.WallRunning;
+            (_GameCountdown.PlayingIntroFootsteps || (Time.timeScale > 0f && !game.IsCountdownActive &&
+                activePlayer.CurrentState == _PlayerWallJump.MovementState.WallRunning));
 
         if (!shouldPlay)
         {

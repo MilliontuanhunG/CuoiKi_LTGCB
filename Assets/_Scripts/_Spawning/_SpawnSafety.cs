@@ -9,6 +9,9 @@ public static class _SpawnSafety
         float oppositeWallClearance,
         float airEnemyClearance)
     {
+        foreach (var pickup in Object.FindObjectsByType<_ShieldPickup>())
+            if (pickup.OnRight == spawnOnRightWall && GetVerticalClearance(spawnY, pickup) < 2f)
+                return false;
         _CrawlerEnemy[] crawlers = Object.FindObjectsByType<_CrawlerEnemy>();
 
         foreach (_CrawlerEnemy crawler in crawlers)
@@ -52,6 +55,8 @@ public static class _SpawnSafety
 
     public static bool CanSpawnAirThreat(float spawnY, float minimumClearance)
     {
+        if (HasThreatTooClose(Object.FindObjectsByType<_ShieldPickup>(), spawnY, 1.5f))
+            return false;
         if (HasThreatTooClose(
                 Object.FindObjectsByType<_CrawlerEnemy>(),
                 spawnY,

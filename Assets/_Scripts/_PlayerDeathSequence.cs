@@ -3,21 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(SpriteRenderer), typeof(Animator), typeof(_PlayerWallJump))]
+[RequireComponent(typeof(_PlayerAnimationController))]
 public class _PlayerDeathSequence : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Camera gameplayCamera;
-    [SerializeField] private SpriteRenderer spriteRenderer;
-    [SerializeField] private Animator animator;
-    [SerializeField] private _PlayerWallJump playerMovement;
+    private _PlayerAnimationController visuals;
     [SerializeField] private _InfiniteWallScroller infiniteWallScroller;
-
-    [Header("Falling Animation")]
-    [SerializeField] private Sprite[] fallingFrames;
-    [SerializeField, Min(1f)] private float animationFramesPerSecond = 12f;
-    [SerializeField] private bool loopFallingAnimation;
-    [SerializeField] private bool invertFallingFlip;
 
     [Header("Falling Movement")]
     [SerializeField, Min(0f)] private float horizontalSpeed = 2.5f;
@@ -41,20 +33,7 @@ public class _PlayerDeathSequence : MonoBehaviour
             gameplayCamera = Camera.main;
         }
 
-        if (spriteRenderer == null)
-        {
-            spriteRenderer = GetComponent<SpriteRenderer>();
-        }
-
-        if (animator == null)
-        {
-            animator = GetComponent<Animator>();
-        }
-
-        if (playerMovement == null)
-        {
-            playerMovement = GetComponent<_PlayerWallJump>();
-        }
+        visuals = GetComponent<_PlayerAnimationController>();
 
         if (infiniteWallScroller == null)
         {
@@ -62,42 +41,21 @@ public class _PlayerDeathSequence : MonoBehaviour
         }
     }
 
-    public bool BeginDeathSequence(Action onFinished)
+    public bool BeginDeathSequence(Action onFinished, bool impactOnLeft)
     {
-        if (isRunning || gameplayCamera == null || spriteRenderer == null ||
-            playerMovement == null)
+        if (isRunning || gameplayCamera == null || visuals == null)
         {
             return false;
         }
 
         isRunning = true;
+        visuals.PlayFall(impactOnLeft);
         StartCoroutine(RunDeathSequence(onFinished));
         return true;
     }
 
     private IEnumerator RunDeathSequence(Action onFinished)
     {
-        bool fellFromLeftWall = playerMovement.IsOnLeftWall;
-
-        // Sprite goc quay mat sang trai. Khi roi tu tuong trai, giu nguyen de
-        // lung huong ve tuong phai; roi tu tuong phai thi lat lai.
-        bool shouldFlip = !fellFromLeftWall;
-        spriteRenderer.flipX = invertFallingFlip ? !shouldFlip : shouldFlip;
-
-        bool hasFallingFrames = fallingFrames != null &&
-            fallingFrames.Length > 0 &&
-            Array.TrueForAll(fallingFrames, frame => frame != null);
-        if (hasFallingFrames && animator != null)
-        {
-            animator.enabled = false;
-            // Dat frame dau ngay lap tuc de khong lo mot frame animation cu.
-            spriteRenderer.sprite = fallingFrames[0];
-        }
-        else
-        {
-            Debug.LogWarning("Player Death Sequence chua duoc gan Falling Frames.", this);
-        }
-
         float elapsedTime = 0f;
         float fallSpeed = initialFallSpeed;
         bool mapRiseHasStopped = false;
@@ -135,16 +93,6 @@ public class _PlayerDeathSequence : MonoBehaviour
 
             transform.position = playerPosition;
 
-            if (hasFallingFrames)
-            {
-                int rawFrameIndex = Mathf.FloorToInt(
-                    elapsedTime * animationFramesPerSecond);
-                int frameIndex = loopFallingAnimation
-                    ? rawFrameIndex % fallingFrames.Length
-                    : Mathf.Min(rawFrameIndex, fallingFrames.Length - 1);
-                spriteRenderer.sprite = fallingFrames[frameIndex];
-            }
-
             if (elapsedTime > mapRiseDuration && IsBelowCamera())
             {
                 break;
@@ -163,6 +111,7 @@ public class _PlayerDeathSequence : MonoBehaviour
         AddMapObjects(FindObjectsByType<_EnemyPatrol>());
         AddMapObjects(FindObjectsByType<_CrawlerEnemy>());
         AddMapObjects(FindObjectsByType<_UnstablePanel>());
+        AddMapObjects(FindObjectsByType<_ShieldPickup>());
     }
 
     private void AddMapObjects<T>(T[] components) where T : Component
@@ -197,12 +146,11 @@ public class _PlayerDeathSequence : MonoBehaviour
     {
         float cameraBottom = gameplayCamera.transform.position.y -
             gameplayCamera.orthographicSize;
-        return spriteRenderer.bounds.max.y < cameraBottom - exitBelowCamera;
+        return visuals.VisibleTopY() < cameraBottom - exitBelowCamera;
     }
 
     private void OnValidate()
     {
-        animationFramesPerSecond = Mathf.Max(1f, animationFramesPerSecond);
         horizontalSpeed = Mathf.Max(0f, horizontalSpeed);
         centeringFallSpeed = Mathf.Max(0f, centeringFallSpeed);
         initialFallSpeed = Mathf.Max(0f, initialFallSpeed);

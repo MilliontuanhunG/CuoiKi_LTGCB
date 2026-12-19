@@ -11,11 +11,8 @@ public class _PerfectJumpSystem : MonoBehaviour
     [SerializeField] private int perfectCombo;
     [SerializeField] private float candidateTimeToImpact;
 
-    private _CrawlerEnemy pendingCrawler;
-    private bool hasPendingPerfect;
-    private bool missedPerfectOpportunity;
-
     public event Action<int, int, float> PerfectConfirmed;
+    internal bool PracticeWindow { get; set; }
 
     private void Awake()
     {
@@ -39,7 +36,6 @@ public class _PerfectJumpSystem : MonoBehaviour
         }
 
         playerMovement.JumpStarted += EvaluateJump;
-        playerMovement.JumpCompleted += ConfirmSuccessfulDodge;
     }
 
     private void OnDisable()
@@ -50,14 +46,13 @@ public class _PerfectJumpSystem : MonoBehaviour
         }
 
         playerMovement.JumpStarted -= EvaluateJump;
-        playerMovement.JumpCompleted -= ConfirmSuccessfulDodge;
     }
 
     private void EvaluateJump()
     {
-        pendingCrawler = null;
-        hasPendingPerfect = false;
-        missedPerfectOpportunity = false;
+        var game = _GameManager.Instance;
+        if (game == null || game.IsGameOver || !playerMovement.IsJumping) return;
+        _CrawlerEnemy target = null;
         candidateTimeToImpact = float.MaxValue;
         bool hasApproachingCrawler = false;
 
@@ -71,44 +66,28 @@ public class _PerfectJumpSystem : MonoBehaviour
 
             hasApproachingCrawler = true;
 
-            if (timeToImpact <= playerMovement.Config.PerfectJumpWindow &&
+            float extraGap = PracticeWindow ? .35f : 0f;
+            if (timeToImpact <= playerMovement.Config.PerfectJumpWindow + (PracticeWindow ? .15f : 0f) &&
+                playerMovement.BodyWithinDistance(crawler.Hull, playerMovement.Config.PerfectMaxGap + extraGap) &&
                 timeToImpact < candidateTimeToImpact)
             {
-                pendingCrawler = crawler;
+                target = crawler;
                 candidateTimeToImpact = timeToImpact;
             }
         }
 
-        if (pendingCrawler == null)
+        if (target == null)
         {
-            missedPerfectOpportunity = hasApproachingCrawler;
+            if (hasApproachingCrawler) perfectCombo = 0;
             candidateTimeToImpact = 0f;
             return;
         }
 
-        hasPendingPerfect = pendingCrawler.TryClaimPerfect();
-        if (!hasPendingPerfect)
+        var kind = target.Kind;
+        var icon = target.CurrentSprite;
+        if (!target.TryDefeatByTakeoffSlash() || playerMovement.IsBoosting)
         {
-            pendingCrawler = null;
-            missedPerfectOpportunity = true;
             candidateTimeToImpact = 0f;
-            return;
-        }
-
-    }
-
-    private void ConfirmSuccessfulDodge()
-    {
-        if (!hasPendingPerfect)
-        {
-            pendingCrawler = null;
-
-            if (missedPerfectOpportunity)
-            {
-                perfectCombo = 0;
-            }
-
-            missedPerfectOpportunity = false;
             return;
         }
 
@@ -120,18 +99,9 @@ public class _PerfectJumpSystem : MonoBehaviour
             _ => 200
         };
 
-        if (_GameManager.Instance != null && !_GameManager.Instance.IsGameOver)
-        {
-            _GameManager.Instance.AddBonusPoints(bonusPoints);
-            Debug.Log(
-                $"PERFECT! +{bonusPoints} | Combo {perfectCombo} | Timing {candidateTimeToImpact:F3}s",
-                this);
-            PerfectConfirmed?.Invoke(bonusPoints, perfectCombo, candidateTimeToImpact);
-        }
-
-        pendingCrawler = null;
-        hasPendingPerfect = false;
-        missedPerfectOpportunity = false;
+        game.EnemyDefeated(bonusPoints, kind, icon);
+        Debug.Log($"PERFECT! +{bonusPoints} | Combo {perfectCombo} | Timing {candidateTimeToImpact:F3}s", this);
+        PerfectConfirmed?.Invoke(bonusPoints, perfectCombo, candidateTimeToImpact);
         candidateTimeToImpact = 0f;
     }
 }

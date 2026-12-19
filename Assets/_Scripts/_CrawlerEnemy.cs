@@ -9,14 +9,29 @@ public class _CrawlerEnemy : _DamageableTarget
     [Header("Cleanup")]
     [SerializeField] private float destroyBelowCamera = 2f;
 
+    [Header("Crawler variants")]
+    [SerializeField, Range(0f, 1f)] private float laserCrawlerChance = 0.10f;
+    [SerializeField, Min(0.01f)] private float laserWidth = 0.045f;
+    private _CrawlerLaser laser;
+
     private Rigidbody2D body;
-    private BoxCollider2D bodyCollider;
+    private Collider2D bodyCollider;
     private SpriteRenderer spriteRenderer;
     private Camera gameplayCamera;
     private _WorldScroller worldScroller;
     private _PlayerWallJump pendingBodyCollision;
+    private bool pendingWallContact;
     private bool isOnRightWall;
     private bool perfectClaimed;
+    private static _CrawlerEnemy activeSentinel;
+
+    public static bool HasActiveSentinel => activeSentinel != null;
+    public float LaserCrawlerChance => laserCrawlerChance;
+    public Collider2D Hull => bodyCollider;
+    public float CrawlSpeed => crawlSpeed;
+    public Sprite CurrentSprite => spriteRenderer.sprite;
+    public _SpawnPatternSet.Threat Kind => laser ? _SpawnPatternSet.Threat.Sentinel
+                                                : _SpawnPatternSet.Threat.Crawler;
 
     public bool IsOnLeftWall => !isOnRightWall;
     public bool IsOnRightWall => isOnRightWall;
@@ -24,7 +39,7 @@ public class _CrawlerEnemy : _DamageableTarget
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        bodyCollider = GetComponent<BoxCollider2D>();
+        bodyCollider = GetComponent<Collider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         gameplayCamera = Camera.main;
         worldScroller = _WorldScroller.Instance;
@@ -36,7 +51,7 @@ public class _CrawlerEnemy : _DamageableTarget
 
     private void FixedUpdate()
     {
-        float scrollSpeed = worldScroller != null ? worldScroller.CurrentSpeed : 0f;
+        float scrollSpeed = worldScroller != null ? worldScroller.SimulationSpeed : 0f;
         Vector2 velocity = Vector2.down * (scrollSpeed + crawlSpeed);
         body.MovePosition(body.position + velocity * Time.fixedDeltaTime);
     }
@@ -55,7 +70,7 @@ public class _CrawlerEnemy : _DamageableTarget
         }
     }
 
-    public void Initialize(bool isOnRightWall)
+    public void Initialize(bool isOnRightWall, bool armed)
     {
         this.isOnRightWall = isOnRightWall;
 
@@ -64,26 +79,56 @@ public class _CrawlerEnemy : _DamageableTarget
             spriteRenderer.flipX = isOnRightWall;
         }
 
-        if (bodyCollider != null)
+        var animator = GetComponent<Animator>();
+        animator.Play(armed ? "Base Layer.CrawlerSentinel" : "Base Layer.CrawlerRoller", 0, 0f);
+        animator.Update(0f);
+        GetComponent<_SpriteHurtbox>().Refresh();
+        if (armed)
         {
-            Vector2 offset = bodyCollider.offset;
-            offset.x = Mathf.Abs(offset.x) * (isOnRightWall ? 1f : -1f);
-            bodyCollider.offset = offset;
+            activeSentinel = this;
+            laser = gameObject.AddComponent<_CrawlerLaser>();
+            laser.Initialize(bodyCollider, spriteRenderer, isOnRightWall, laserWidth);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (activeSentinel == this) activeSentinel = null;
+    }
+
+    private void OnDisable()
+    {
+        if (laser) laser.enabled = false;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.TryGetComponent(out _PlayerWallJump player) || !player.IsAlive)
+        if (!_PlayerWallJump.TryGetBodyOwner(other, out var player) || !player.IsAlive)
         {
             return;
         }
 
         // Cho hitbox Katana trong cùng physics step được xử lý trước va chạm thân.
         pendingBodyCollision = player;
+        pendingWallContact = player.IsAttachedToWall;
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (_PlayerWallJump.TryGetBodyOwner(other, out var player) && player.IsAttachedToWall &&
+            player.TryGetComponent(out _PlayerShield shield) && shield.Equipped)
+            OnTriggerEnter2D(other);
     }
 
     private void LateUpdate()
+    {
+        ResolveBodyContact();
+        // All JumpStarted listeners (including the Perfect take-off slash) ran in Update.
+        // Resolve an actual body impact first; it can remove the crawler and its beam.
+        if (isActiveAndEnabled && laser) laser.ResolveContact();
+    }
+
+    private void ResolveBodyContact()
     {
         if (pendingBodyCollision == null)
         {
@@ -94,26 +139,27 @@ public class _CrawlerEnemy : _DamageableTarget
             pendingBodyCollision.IsJumping &&
             pendingBodyCollision.IsOnLeftWall == IsOnLeftWall;
 
-        if (isJumpingAwayFromCrawlerWall)
+        if (isJumpingAwayFromCrawlerWall && !pendingBodyCollision.IsBoosting)
         {
             pendingBodyCollision = null;
             return;
         }
 
-        if (pendingBodyCollision.IsAlive && _GameManager.Instance != null)
+        if (pendingBodyCollision.IsAlive && _GameManager.Instance != null &&
+            (pendingBodyCollision.IsBoosting || !(laser && laser.AbsorbedThisContact)))
         {
             _GameAudio.Instance?.PlayCrawlerHit();
-            _GameManager.Instance.TriggerGameOver();
+            if (!_PlayerShield.Blocks(pendingBodyCollision, bodyCollider, pendingWallContact))
+                _GameManager.Instance.TriggerGameOverAtWall(IsOnLeftWall);
         }
 
         pendingBodyCollision = null;
     }
 
-    public override bool ReceiveHit()
+    public override bool ReceiveHit(_PlayerWallJump attacker)
     {
-        // Crawler khong bi Katana tieu diet. Chi collider than Player cham vao
-        // OnTriggerEnter2D moi gay Game Over.
-        return false;
+        // An ordinary midair swing cannot kill a crawler on the destination wall.
+        return attacker && attacker.IsBoosting && TryDefeatByTakeoffSlash();
     }
 
     public bool TryGetTimeToImpact(_PlayerWallJump player, out float timeToImpact)
@@ -137,14 +183,16 @@ public class _CrawlerEnemy : _DamageableTarget
 
         // Neu tam Crawler da thap hon tam Player, moi nguy hiem nay da di qua
         // va khong con duoc dung de tinh Perfect.
-        if (bodyCollider.bounds.center.y <= player.BodyCollider.bounds.center.y)
+        var playerBounds = player.BodyBounds;
+        if (bodyCollider.bounds.center.y <= playerBounds.center.y)
         {
             return false;
         }
 
-        float verticalGap = bodyCollider.bounds.min.y - player.BodyCollider.bounds.max.y;
+        float verticalGap = bodyCollider.bounds.min.y - playerBounds.max.y;
 
-        float scrollSpeed = worldScroller != null ? worldScroller.CurrentSpeed : 0f;
+        // PerfectJumpWindow is measured in game seconds, just like the movement above.
+        float scrollSpeed = worldScroller != null ? worldScroller.SimulationSpeed : 0f;
         float approachSpeed = scrollSpeed + crawlSpeed;
         if (approachSpeed <= 0f)
         {
@@ -178,14 +226,17 @@ public class _CrawlerEnemy : _DamageableTarget
         return visibleFraction >= requiredVisibleFraction;
     }
 
-    public bool TryClaimPerfect()
+    public bool TryDefeatByTakeoffSlash()
     {
-        if (perfectClaimed)
+        if (perfectClaimed || !isActiveAndEnabled)
         {
             return false;
         }
 
         perfectClaimed = true;
+        pendingBodyCollision = null;
+        gameObject.SetActive(false);
+        Destroy(gameObject);
         return true;
     }
 }

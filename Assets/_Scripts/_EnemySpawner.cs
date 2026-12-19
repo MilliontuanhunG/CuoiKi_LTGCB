@@ -27,6 +27,21 @@ public class _EnemySpawner : MonoBehaviour
     [SerializeField, Min(0f)] private float airThreatClearance = 3f;
 
     private float nextSpawnAtMeters;
+    // Keep the slot through swoop, hover and dive. Unity clears the object reference
+    // on destruction, including off-screen exit and shield impacts.
+    private _EnemyPatrol activeDrone;
+    private _CrawlerEnemy activeCrawler;
+    internal _EnemyPatrol ActiveDrone => activeDrone;
+    internal _CrawlerEnemy ActiveCrawler => activeCrawler;
+    internal bool Scripted { get; set; }
+    private _PlayerWallJump player;
+    private _SpawnPatternDirector director;
+    [Header("Pattern preview (read only while playing)")]
+    [SerializeField] private string currentPattern;
+    [SerializeField] private int patternSeed;
+    public string CurrentPattern => currentPattern;
+    public int PatternSeed => patternSeed;
+    private float SpawnY => gameplayCamera.transform.position.y + gameplayCamera.orthographicSize + spawnAboveScreen;
 
     private void Start()
     {
@@ -42,12 +57,29 @@ public class _EnemySpawner : MonoBehaviour
             return;
         }
 
+        player = FindAnyObjectByType<_PlayerWallJump>();
         nextSpawnAtMeters = 2f;
+        var set = worldScroller.Config.SpawnPatterns;
+        var labs = FindAnyObjectByType<_HazardSpawner>();
+        if (!Scripted && set && set.patterns != null && set.patterns.Length > 0 && labs && player && crawlerPrefab)
+        {
+            director = new _SpawnPatternDirector(set, this, labs, player, worldScroller);
+            patternSeed = director.Seed;
+            labs.PatternControlled = true;
+        }
     }
 
     private void Update()
     {
-        if (worldScroller.HeightMeters < nextSpawnAtMeters)
+        if (Scripted) return;
+        if (director != null)
+        {
+            director.Tick();
+            currentPattern = director.CurrentId;
+            return;
+        }
+
+        if (_CrawlerEnemy.HasActiveSentinel || worldScroller.HeightMeters < nextSpawnAtMeters)
         {
             return;
         }
@@ -65,10 +97,18 @@ public class _EnemySpawner : MonoBehaviour
 
     private bool TrySpawnEnemy()
     {
-        float spawnY = gameplayCamera.transform.position.y + gameplayCamera.orthographicSize + spawnAboveScreen;
+        float spawnY = SpawnY;
 
-        if (crawlerPrefab != null && Random.value < crawlerSpawnChance)
+        if (!activeCrawler && crawlerPrefab != null && Random.value < crawlerSpawnChance)
         {
+            if (Random.value < crawlerPrefab.LaserCrawlerChance)
+            {
+                // Wait for a definite wall side rather than sending a Sentinel
+                // to the opposite wall or guessing while the player is in flight.
+                return player && player.IsAlive && player.IsAttachedToWall &&
+                    TrySpawnCrawler(!player.IsOnLeftWall, spawnY, true);
+            }
+
             bool preferredRightWall = Random.value >= 0.5f;
             if (TrySpawnCrawler(preferredRightWall, spawnY) ||
                 TrySpawnCrawler(!preferredRightWall, spawnY))
@@ -77,21 +117,48 @@ public class _EnemySpawner : MonoBehaviour
             }
         }
 
-        if (!_SpawnSafety.CanSpawnAirThreat(spawnY, airThreatClearance))
+        return TrySpawnDrone(spawnY, null, null);
+    }
+
+    internal float LeadSeconds(_SpawnPatternSet.Threat type, bool targetRight, float playerTop)
+    {
+        if (type == _SpawnPatternSet.Threat.Drone || type == _SpawnPatternSet.Threat.ExplosiveDrone)
+            return enemyPrefab.SecondsToCrossing(gameplayCamera, player, targetRight);
+
+        var sprite = crawlerPrefab.GetComponent<SpriteRenderer>().sprite;
+        float bottom = SpawnY + sprite.bounds.min.y * Mathf.Abs(crawlerPrefab.transform.localScale.y);
+        return (bottom - playerTop) / (worldScroller.SimulationSpeed + crawlerPrefab.CrawlSpeed);
+    }
+
+    internal bool TryPatternEnemy(_SpawnPatternSet.Threat type, bool targetRight)
+    {
+        if (_CrawlerEnemy.HasActiveSentinel) return false;
+        if (type == _SpawnPatternSet.Threat.Drone || type == _SpawnPatternSet.Threat.ExplosiveDrone)
+            return TrySpawnDrone(SpawnY, !targetRight, type == _SpawnPatternSet.Threat.ExplosiveDrone);
+
+        bool sentinel = type == _SpawnPatternSet.Threat.Sentinel;
+        if (sentinel && (!player.IsAttachedToWall || player.IsOnLeftWall == targetRight ||
+            activeDrone || FindAnyObjectByType<_UnstablePanel>())) return false;
+        return TrySpawnCrawler(targetRight, SpawnY, sentinel);
+    }
+
+    private bool TrySpawnDrone(float spawnY, bool? right, bool? explosive)
+    {
+        if (activeDrone || !_SpawnSafety.CanSpawnAirThreat(spawnY, airThreatClearance))
         {
             return false;
         }
 
-        bool choosesRightWall = Random.value >= 0.5f;
+        bool choosesRightWall = right ?? (Random.value >= 0.5f);
         float spawnX = choosesRightWall ? maximumX : minimumX;
-        _EnemyPatrol enemy = Instantiate(enemyPrefab, new Vector3(spawnX, spawnY, 0f), Quaternion.identity);
-        enemy.Initialize(choosesRightWall);
+        activeDrone = Instantiate(enemyPrefab, new Vector3(spawnX, spawnY, 0f), Quaternion.identity);
+        activeDrone.Initialize(choosesRightWall, explosive);
         return true;
     }
 
-    private bool TrySpawnCrawler(bool isOnRightWall, float spawnY)
+    private bool TrySpawnCrawler(bool isOnRightWall, float spawnY, bool isSentinel = false)
     {
-        if (!_SpawnSafety.CanSpawnWallThreat(
+        if (activeCrawler || !_SpawnSafety.CanSpawnWallThreat(
                 isOnRightWall,
                 spawnY,
                 sameWallClearance,
@@ -106,7 +173,8 @@ public class _EnemySpawner : MonoBehaviour
             crawlerPrefab,
             new Vector3(crawlerX, spawnY, 0f),
             Quaternion.identity);
-        crawler.Initialize(isOnRightWall);
+        crawler.Initialize(isOnRightWall, isSentinel);
+        activeCrawler = crawler;
         return true;
     }
 

@@ -3,6 +3,11 @@ using UnityEngine;
 public class _HazardSpawner : MonoBehaviour
 {
     public static bool IsPreparingHazard { get; private set; }
+    internal bool PatternControlled { get; set; }
+    internal _UnstablePanel LastPanel { get; private set; }
+    // SpawnPanel offsets the pivot so every variant has the same lower edge.
+    internal float SpawnBottom => gameplayCamera.transform.position.y +
+        gameplayCamera.orthographicSize + spawnAboveScreen;
 
     [Header("References")]
     [SerializeField] private _UnstablePanel unstablePanelPrefab;
@@ -51,6 +56,13 @@ public class _HazardSpawner : MonoBehaviour
 
     private void Update()
     {
+        if (PatternControlled) return;
+        if (_CrawlerEnemy.HasActiveSentinel)
+        {
+            IsPreparingHazard = false;
+            return;
+        }
+
         IsPreparingHazard = worldScroller.HeightMeters >=
             nextSpawnAtMeters - preparationDistanceMeters;
 
@@ -59,8 +71,8 @@ public class _HazardSpawner : MonoBehaviour
             return;
         }
 
-        float spawnY = gameplayCamera.transform.position.y +
-            gameplayCamera.orthographicSize + spawnAboveScreen;
+        var kind = (_LabType)Random.Range(0, 3);
+        float spawnY = SpawnBottom + unstablePanelPrefab.DepthBelowSpawnPivot(kind);
 
         bool spawnOnRightWall = GetSafeSpawnSide(spawnY);
         if (!CanUseSpawnSide(spawnOnRightWall, spawnY))
@@ -69,10 +81,19 @@ public class _HazardSpawner : MonoBehaviour
             return;
         }
 
-        SpawnPanel(spawnOnRightWall, spawnY);
+        SpawnPanel(spawnOnRightWall, spawnY, kind);
         IsPreparingHazard = false;
         nextSpawnAtMeters = worldScroller.HeightMeters +
             Random.Range(minimumGapMeters, maximumGapMeters) * spawnGapMultiplier;
+    }
+
+    internal bool TryPatternLab(bool right, _LabType kind)
+    {
+        if (!isActiveAndEnabled || _CrawlerEnemy.HasActiveSentinel) return false;
+        float y = SpawnBottom + unstablePanelPrefab.DepthBelowSpawnPivot(kind);
+        if (!CanUseSpawnSide(right, y)) return false;
+        SpawnPanel(right, y, kind);
+        return true;
     }
 
     private bool GetSafeSpawnSide(float spawnY)
@@ -95,7 +116,7 @@ public class _HazardSpawner : MonoBehaviour
             airThreatClearance);
     }
 
-    private void SpawnPanel(bool isOnRightWall, float spawnY)
+    private void SpawnPanel(bool isOnRightWall, float spawnY, _LabType kind)
     {
         float spawnX = isOnRightWall ? wallX : -wallX;
 
@@ -103,9 +124,10 @@ public class _HazardSpawner : MonoBehaviour
             unstablePanelPrefab,
             new Vector3(spawnX, spawnY, 0f),
             Quaternion.identity);
-        panel.Initialize(isOnRightWall);
+        panel.Initialize(isOnRightWall, kind);
+        LastPanel = panel;
 
-        nextPanelOnRightWall = !isOnRightWall;
+        if (!PatternControlled) nextPanelOnRightWall = Random.value >= 0.5f;
     }
 
     private void OnValidate()

@@ -11,8 +11,9 @@ GameObject:
   - component: {fileID: 6640870697679995458}
   - component: {fileID: 3631639779138046998}
   - component: {fileID: 6911870365474568855}
-  - component: {fileID: 586877475521429466}
   - component: {fileID: 6872776093827261832}
+  - component: {fileID: 3821167865776918671}
+  - component: {fileID: 6591954503311245234}
   m_Layer: 0
   m_Name: UnstablePanel
   m_TagString: Untagged
@@ -82,9 +83,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2
+  m_SortingOrder: -11
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f3af9949fa306674296412cbff0882ed, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9818f44b4487c4e439db38a64be55ac2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -122,8 +123,29 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!61 &586877475521429466
-BoxCollider2D:
+--- !u!114 &6872776093827261832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3142922541949225954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a347cef141dcc41b1b651754a10c04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_UnstablePanel
+  prism:
+    sprite: {fileID: 21300000, guid: 9818f44b4487c4e439db38a64be55ac2, type: 3}
+  cryo:
+    sprite: {fileID: 21300000, guid: dfdaa90ba254a3644a00cceeb225ffe2, type: 3}
+  observation:
+    sprite: {fileID: 21300000, guid: b54ecf32ecbe1af4ca04600516cf3ae2, type: 3}
+  warningStartsAtVisibleFraction: 0.5
+  currentState: 0
+  stateElapsedTime: 0
+--- !u!60 &3821167865776918671
+PolygonCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -152,23 +174,65 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.02}
+  m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.55, y: 0.83}
+    pivot: {x: 0.011545293, y: 0.5}
+    oldSize: {x: 0.93833333, y: 1.0433333}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.43, y: 0.55}
-  m_EdgeRadius: 0
---- !u!114 &6872776093827261832
+  m_Points:
+    m_Paths:
+    - - {x: 0.29583335, y: -0.38333336}
+      - {x: 0.39416668, y: -0.29000002}
+      - {x: 0.4075, y: -0.27666667}
+      - {x: 0.6375, y: -0.27666667}
+      - {x: 0.6408334, y: -0.275}
+      - {x: 0.6791667, y: -0.215}
+      - {x: 0.7108334, y: -0.16333334}
+      - {x: 0.76250005, y: -0.16333334}
+      - {x: 0.77583337, y: -0.14500001}
+      - {x: 0.81416667, y: -0.07666667}
+      - {x: 0.86583334, y: 0.013333334}
+      - {x: 0.92583334, y: 0.11666667}
+      - {x: 0.9275, y: 0.120000005}
+      - {x: 0.9275, y: 0.17833334}
+      - {x: 0.8591667, y: 0.24833333}
+      - {x: 0.7841667, y: 0.33166668}
+      - {x: 0.7441667, y: 0.37166667}
+      - {x: 0.7275, y: 0.37666667}
+      - {x: 0.72583336, y: 0.39333335}
+      - {x: 0.7141667, y: 0.40833333}
+      - {x: 0.68083334, y: 0.41333336}
+      - {x: 0.6691667, y: 0.43}
+      - {x: 0.6541667, y: 0.45000002}
+      - {x: 0.6491667, y: 0.45333335}
+      - {x: 0.46583334, y: 0.45333335}
+      - {x: 0.4625, y: 0.45833334}
+      - {x: 0.4225, y: 0.51}
+      - {x: 0.41250002, y: 0.5216667}
+      - {x: 0.04, y: 0.5216667}
+      - {x: 0.04, y: -0.5216667}
+      - {x: 0.14750001, y: -0.5216667}
+      - {x: 0.16416667, y: -0.5083333}
+      - {x: 0.22083333, y: -0.455}
+      - {x: 0.2425, y: -0.435}
+    - - {x: 0.13583334, y: -0.28333333}
+      - {x: 0.2725, y: -0.28166667}
+      - {x: 0.25416666, y: -0.29666668}
+      - {x: 0.17750001, y: -0.36666667}
+      - {x: 0.14916667, y: -0.39666668}
+      - {x: 0.13416667, y: -0.4116667}
+      - {x: 0.13583334, y: -0.4116667}
+  m_UseDelaunayMesh: 1
+--- !u!114 &6591954503311245234
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -177,11 +241,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 3142922541949225954}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6a347cef141dcc41b1b651754a10c04, type: 3}
+  m_Script: {fileID: 11500000, guid: c3292db787de76d4c967455fd7c25a7a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_UnstablePanel
-  dangerousDuration: 1.2
-  warningStartsAtVisibleFraction: 0.5
-  destroyBelowCamera: 2
-  currentState: 0
-  stateElapsedTime: 0
+  m_EditorClassIdentifier: Assembly-CSharp::_SpriteHurtbox
+  excludeWallMount: 1
+  mountEdge: 0.04

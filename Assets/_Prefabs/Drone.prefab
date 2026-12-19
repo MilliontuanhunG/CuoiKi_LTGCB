@@ -11,11 +11,13 @@ GameObject:
   - component: {fileID: 4456246573221742287}
   - component: {fileID: 539685961915471434}
   - component: {fileID: 7047452013646360524}
-  - component: {fileID: 1755385262895282719}
   - component: {fileID: 1384560246574825808}
   - component: {fileID: 7687479771363215702}
+  - component: {fileID: 693066063552658541}
+  - component: {fileID: 746403323452742535}
+  - component: {fileID: 4267360090774355767}
   m_Layer: 0
-  m_Name: BirdEnemy
+  m_Name: Drone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123,8 +125,76 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!58 &1755385262895282719
-CircleCollider2D:
+--- !u!114 &1384560246574825808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8728639616271135563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2a2cb03273547d4eac47c68324e68c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_EnemyPatrol
+  defeatedBonus: 75
+  explosiveChance: 0.35
+  swoopDuration: 0.5
+  waitDuration: 2
+  waitingSideX: 1.35
+  waitingViewportY: 0.78
+  spawnOutsidePadding: 0.35
+  crossingInsetFromWall: 0
+  diveSpeed: 6
+  exitPadding: 0.25
+  currentState: 0
+  chosenRightWall: 0
+  stateElapsedTime: 0
+--- !u!95 &7687479771363215702
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8728639616271135563}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 618123bb1a4f2ec41a379f4f4ec535f8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &693066063552658541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8728639616271135563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b9771a9b9c0e9d47948d8f487759d2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_DroneVisuals
+  hulls:
+  - normal: {fileID: 7400000, guid: d74b0583f28f8554caca2d33dbd761c0, type: 2}
+    armed: {fileID: 7400000, guid: bd52f88512969cf409227b620e6798a7, type: 2}
+  - normal: {fileID: 7400000, guid: 6f0e035a510fbec4db53430338e68b6b, type: 2}
+    armed: {fileID: 7400000, guid: 07a27e0b5d42a4e44a2f47c1186a250f, type: 2}
+  - normal: {fileID: 7400000, guid: 965f69b55c4a60c408426a17d6b41188, type: 2}
+    armed: {fileID: 7400000, guid: 16ec106de22c1874f96bd7d211759300, type: 2}
+  burstPrefab: {fileID: 6602503293457757150, guid: 4d5546c0dc1aff944898ff33e5054c62, type: 3}
+  burstClip: {fileID: 7400000, guid: 44625bf99fafd1c4e947cf9fa49f46f1, type: 2}
+--- !u!60 &746403323452742535
+PolygonCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -158,8 +228,43 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.15
---- !u!114 &1384560246574825808
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.9, y: 0.9}
+    newSize: {x: 0.9, y: 0.9}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0.38, y: -0.06}
+      - {x: 0.38, y: 0.16}
+      - {x: 0.22999999, y: 0.28}
+      - {x: 0.14999999, y: 0.28}
+      - {x: 0.04, y: 0.24}
+      - {x: -0.17999999, y: 0.25}
+      - {x: -0.45, y: 0.22}
+      - {x: -0.45, y: 0.12}
+      - {x: -0.32, y: 0.12}
+      - {x: -0.26999998, y: 0.14}
+      - {x: -0.26999998, y: 0.13}
+      - {x: -0.24, y: -0.02}
+      - {x: -0.24, y: -0.17}
+      - {x: -0.17, y: -0.19999999}
+      - {x: 0.089999996, y: -0.41}
+      - {x: 0.14999999, y: -0.41}
+      - {x: 0.13, y: -0.17999999}
+      - {x: 0.34, y: -0.12}
+      - {x: 0.37, y: -0.099999994}
+    - - {x: 0.049999997, y: 0.16}
+      - {x: 0.08, y: 0.17999999}
+      - {x: 0.08, y: 0.17}
+      - {x: 0.04, y: 0.17999999}
+      - {x: 0.02, y: 0.16}
+  m_UseDelaunayMesh: 1
+--- !u!114 &4267360090774355767
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -168,40 +273,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 8728639616271135563}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2a2cb03273547d4eac47c68324e68c4, type: 3}
+  m_Script: {fileID: 11500000, guid: c3292db787de76d4c967455fd7c25a7a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_EnemyPatrol
-  defeatedBonus: 75
-  swoopDuration: 0.5
-  waitDuration: 1
-  waitingSideX: 1.35
-  waitingViewportY: 0.78
-  spawnOutsidePadding: 0.35
-  crossingInsetFromWall: 0
-  diveSpeed: 6
-  exitPadding: 0.25
-  currentState: 0
-  chosenRightWall: 0
-  stateElapsedTime: 0
---- !u!95 &7687479771363215702
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8728639616271135563}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 1fbd7a53b0d1fdc4b8f3c7daedc1bf36, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  m_EditorClassIdentifier: Assembly-CSharp::_SpriteHurtbox
+  excludeWallMount: 0
+  mountEdge: 0

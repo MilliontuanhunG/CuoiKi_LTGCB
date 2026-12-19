@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// Sample the attack window after _PlayerWallJump advances, once per physics step.
+[DefaultExecutionOrder(10)]
 public class _PlayerCombat : MonoBehaviour
 {
     [Header("References")]
@@ -31,7 +33,7 @@ public class _PlayerCombat : MonoBehaviour
         SetAttackActive(false);
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         bool isJumping = playerMovement.IsJumping;
 
@@ -62,7 +64,7 @@ public class _PlayerCombat : MonoBehaviour
             return;
         }
 
-        target.ReceiveHit();
+        target.ReceiveHit(playerMovement);
     }
 
     private void SetAttackActive(bool shouldBeActive)

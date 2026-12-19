@@ -6,77 +6,59 @@ using UnityEngine;
 public class _GameCountdown : MonoBehaviour
 {
     [Header("References")]
+    [SerializeField] private _RunStartForeground openingForeground;
     [SerializeField] private TMP_Text countdownText;
     [SerializeField] private _GameManager gameManager;
     [SerializeField] private _WorldScroller worldScroller;
     [SerializeField] private _EnemySpawner enemySpawner;
     [SerializeField] private _HazardSpawner hazardSpawner;
+    [SerializeField] private _TutorialDirector tutorial;
 
-    [Header("Timing")]
-    [SerializeField, Min(1)] private int countdownSeconds = 3;
-    [SerializeField, Min(0f)] private float goDisplayDuration = 0.6f;
-
-    private bool hasFinished;
+    private const float IntroSeconds = 2f;
+    public static bool PlayingIntroFootsteps { get; private set; }
 
     private void Awake()
     {
         FindMissingReferences();
 
-        Time.timeScale = 0f;
-        gameManager?.SetCountdownActive(true);
-        SetGameplaySystemsEnabled(false);
-
-        if (countdownText != null)
+        // Single admission point for Main, replay, and opening Game directly.
+        // Pause/resume never starts a new run or replays the intro.
+        if (_StoryLaunch.TrainingRequested)
         {
-            countdownText.gameObject.SetActive(true);
-        }
-    }
-
-    private void Start()
-    {
-        if (countdownText == null || gameManager == null || worldScroller == null)
-        {
-            Debug.LogError(
-                "Game Countdown thieu Countdown Text, Game Manager hoac World Scroller.",
-                this);
-            FinishCountdown();
+            _StoryLaunch.EnterGame();
+            if (openingForeground) openingForeground.gameObject.SetActive(false);
+            if (countdownText) countdownText.gameObject.SetActive(false);
+            tutorial.Begin(gameManager, enemySpawner, hazardSpawner);
             enabled = false;
             return;
         }
-
-        StartCoroutine(RunCountdown());
-    }
-
-    private IEnumerator RunCountdown()
-    {
-        for (int number = countdownSeconds; number > 0; number--)
+        if (!_PlayerResources.TryStartRun())
         {
-            countdownText.text = number.ToString();
-            yield return new WaitForSecondsRealtime(1f);
-        }
-
-        countdownText.text = "GO!";
-        yield return new WaitForSecondsRealtime(goDisplayDuration);
-        FinishCountdown();
-    }
-
-    private void FinishCountdown()
-    {
-        if (hasFinished)
-        {
+            enabled = false;
+            SetGameplaySystemsEnabled(false);
+            if (countdownText != null) countdownText.gameObject.SetActive(false);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Main");
             return;
         }
+        Time.timeScale = 0f;
+        gameManager?.SetCountdownActive(true);
+        SetGameplaySystemsEnabled(false);
+        if (countdownText != null) countdownText.gameObject.SetActive(false);
+    }
 
-        hasFinished = true;
+    private IEnumerator Start()
+    {
+        PlayingIntroFootsteps = true;
+        yield return new WaitForSecondsRealtime(IntroSeconds);
+        PlayingIntroFootsteps = false;
+        if (gameManager != null && gameManager.IsGameOver) yield break;
+        if (openingForeground != null) openingForeground.BeginScroll();
         gameManager?.SetCountdownActive(false);
         SetGameplaySystemsEnabled(true);
         Time.timeScale = 1f;
-
-        if (countdownText != null)
-        {
-            countdownText.gameObject.SetActive(false);
-        }
     }
+
+    private void OnDestroy() => PlayingIntroFootsteps = false;
 
     private void FindMissingReferences()
     {
@@ -117,11 +99,5 @@ public class _GameCountdown : MonoBehaviour
         {
             hazardSpawner.enabled = shouldEnable;
         }
-    }
-
-    private void OnValidate()
-    {
-        countdownSeconds = Mathf.Max(1, countdownSeconds);
-        goDisplayDuration = Mathf.Max(0f, goDisplayDuration);
     }
 }

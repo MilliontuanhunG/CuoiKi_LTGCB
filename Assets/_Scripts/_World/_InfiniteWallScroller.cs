@@ -8,6 +8,8 @@ public class _InfiniteWallScroller : MonoBehaviour
     [Header("References")]
     [SerializeField] private _WorldScroller worldScroller;
     [SerializeField] private Camera gameplayCamera;
+    [Tooltip("Mirrored facade, parented to this segment so both recycle together.")]
+    [SerializeField] private SpriteRenderer oppositeFacade;
 
     [Header("Wall Loop")]
     [SerializeField, Min(2)] private int segmentCount = 3;
@@ -71,7 +73,7 @@ public class _InfiniteWallScroller : MonoBehaviour
             return;
         }
 
-        float moveDistance = worldScroller.CurrentSpeed * Time.deltaTime;
+        float moveDistance = worldScroller.SimulationSpeed * Time.deltaTime;
         MoveSegments(Vector3.down, moveDistance);
         RecycleSegmentsMovingDown();
     }
@@ -109,6 +111,8 @@ public class _InfiniteWallScroller : MonoBehaviour
 
             SpriteRenderer segmentRenderer = segmentObject.AddComponent<SpriteRenderer>();
             CopyRendererSettings(templateRenderer, segmentRenderer);
+            if (oppositeFacade != null)
+                Instantiate(oppositeFacade.gameObject, segmentObject.transform, false);
             segments.Add(segmentRenderer);
         }
     }

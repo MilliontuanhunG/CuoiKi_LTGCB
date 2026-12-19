@@ -65,6 +65,9 @@ namespace FMODUnity
         private static byte[] masterBusPrefix;
         private static byte[] eventSet3DAttributes;
         private static byte[] systemGetBus;
+        private static readonly byte[] wasapiMixerThread = Encoding.UTF8.GetBytes("OutputWASAPI::mixerThread");
+        private static readonly byte[] wasapiDeviceUnplugged = Encoding.UTF8.GetBytes("GetCurrentPadding returned 0x88890004. Device was unplugged.");
+        private static long lastWasapiUnplugWarning;
 
         // Arbitrary value to ensure no collisions with any user windows
         const int WINDOWID = 0x00FDFD01;
@@ -110,6 +113,16 @@ namespace FMODUnity
             }
             else if (flags == FMOD.DEBUG_FLAGS.WARNING)
             {
+                if (func.Equals(wasapiMixerThread) && message.StartsWith(wasapiDeviceUnplugged))
+                {
+                    // The mixer repeats this warning every buffer. Log again after a second of silence.
+                    long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                    long previous = System.Threading.Interlocked.Exchange(ref lastWasapiUnplugWarning, now);
+                    if (previous != 0 && now - previous < System.Diagnostics.Stopwatch.Frequency)
+                    {
+                        return FMOD.RESULT.OK;
+                    }
+                }
                 RuntimeUtils.DebugLogWarning(string.Format(("[FMOD] {0} : {1}"), (string)func, (string)message));
             }
             else if (flags == FMOD.DEBUG_FLAGS.LOG || flags == FMOD.DEBUG_FLAGS.TYPE_VIRTUAL)
@@ -311,6 +324,7 @@ namespace FMODUnity
             currentPlatform.PreSystemCreate(CheckInitResult);
 
             #if UNITY_EDITOR || DEVELOPMENT_BUILD
+            System.Threading.Interlocked.Exchange(ref lastWasapiUnplugWarning, 0);
             debugCallback = new FMOD.DEBUG_CALLBACK(DEBUG_CALLBACK);
             result = FMOD.Debug.Initialize(fmodSettings.LoggingLevel, FMOD.DEBUG_MODE.CALLBACK, debugCallback, null);
             if(result == FMOD.RESULT.ERR_UNSUPPORTED)
@@ -320,6 +334,9 @@ namespace FMODUnity
             else
             {
                 CheckInitResult(result, "FMOD.Debug.Initialize");
+                #if UNITY_EDITOR
+                AssemblyReloadEvents.beforeAssemblyReload += DetachDebugCallback;
+                #endif
             }
             #endif
 
@@ -390,6 +407,7 @@ retry:
                 outputType = FMOD.OUTPUTTYPE.NOSOUND;
                 RuntimeUtils.DebugLogError(string.Format("[FMOD] Studio::System::initialize returned {0}, defaulting to no-sound mode.", result.ToString()));
 
+                ReleaseStudioSystem();
                 goto retry;
             }
             CheckInitResult(result, "Studio::System::initialize");
@@ -798,6 +816,9 @@ retry:
 
         private void OnDestroy()
         {
+            #if UNITY_EDITOR
+            DetachDebugCallback();
+            #endif
             coreSystem.setCallback(null, 0);
             ReleaseStudioSystem();
 
@@ -811,6 +832,17 @@ retry:
         }
 
 #if UNITY_EDITOR
+        private void DetachDebugCallback()
+        {
+            AssemblyReloadEvents.beforeAssemblyReload -= DetachDebugCallback;
+            if (debugCallback != null)
+            {
+                // The native debug callback is process-wide and can outlive the Play Mode system.
+                FMOD.Debug.Initialize(FMOD.DEBUG_FLAGS.NONE, FMOD.DEBUG_MODE.TTY);
+                debugCallback = null;
+            }
+        }
+
         private static void Destroy()
         {
             if (instance)

@@ -13,9 +13,16 @@ public class _EnemyPatrol : _DamageableTarget
     [Header("Reward")]
     [SerializeField] private int defeatedBonus = 75;
 
+    [Header("Drone")]
+    [SerializeField, Range(0f, 1f)] private float explosiveChance = 0.35f;
+    public bool IsExplosive { get; private set; }
+    internal bool Diving => currentState == FlightState.Diving;
+    internal bool Hovering => currentState == FlightState.Waiting;
+    private _DroneVisuals visuals;
+
     [Header("Swoop And Wait")]
     [SerializeField, Min(0.05f)] private float swoopDuration = 0.5f;
-    [SerializeField, Min(0f)] private float waitDuration = 0.75f;
+    [SerializeField, Min(0f)] private float waitDuration = 2f;
     [SerializeField, Min(0f)] private float waitingSideX = 1.35f;
     [SerializeField, Range(0.5f, 1f)] private float waitingViewportY = 0.78f;
     [SerializeField, Min(0f)] private float spawnOutsidePadding = 0.35f;
@@ -38,12 +45,16 @@ public class _EnemyPatrol : _DamageableTarget
     private Vector2 diveDirection;
     private bool wasInitialized;
     private _PlayerWallJump pendingBodyCollision;
+    private bool pendingWallContact;
+    private Collider2D bodyTrigger;
     private bool isDefeated;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        bodyTrigger = GetComponent<Collider2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        visuals = GetComponent<_DroneVisuals>();
         gameplayCamera = Camera.main;
 
         body.bodyType = RigidbodyType2D.Kinematic;
@@ -57,7 +68,7 @@ public class _EnemyPatrol : _DamageableTarget
     {
         if (gameplayCamera == null)
         {
-            Debug.LogError("Bird thieu Main Camera.", this);
+            Debug.LogError("Drone thieu Main Camera.", this);
             enabled = false;
             return;
         }
@@ -96,10 +107,24 @@ public class _EnemyPatrol : _DamageableTarget
         }
     }
 
-    public void Initialize(bool choosesRightWall)
+    public float SecondsToCrossing(Camera view, _PlayerWallJump runner, bool targetRight)
     {
+        float hoverY = view.ViewportToWorldPoint(new Vector3(.5f, waitingViewportY,
+            Mathf.Abs(view.transform.position.z))).y;
+        float landingX = targetRight ? runner.Config.RightWallAnchorX - crossingInsetFromWall
+                                     : runner.Config.LeftWallAnchorX + crossingInsetFromWall;
+        var hover = new Vector2(targetRight ? -waitingSideX : waitingSideX, hoverY);
+        return swoopDuration + waitDuration +
+               Vector2.Distance(hover, new Vector2(landingX, runner.WallRunY)) / diveSpeed;
+    }
+
+    public void Initialize(bool choosesRightWall, bool? explosive = null)
+    {
+        if (wasInitialized) return;
         chosenRightWall = choosesRightWall;
         wasInitialized = true;
+        IsExplosive = explosive ?? (explosiveChance >= 1f || Random.value < explosiveChance);
+        visuals.PlayFlight(IsExplosive);
         FaceTowardCenter();
     }
 
@@ -205,7 +230,7 @@ public class _EnemyPatrol : _DamageableTarget
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (isDefeated || !other.TryGetComponent(out _PlayerWallJump player) || !player.IsAlive)
+        if (!isActiveAndEnabled || isDefeated || !_PlayerWallJump.TryGetBodyOwner(other, out var player) || !player.IsAlive)
         {
             return;
         }
@@ -213,6 +238,15 @@ public class _EnemyPatrol : _DamageableTarget
         // Hoãn sát thương thân đến LateUpdate để hitbox kiếm trong cùng
         // physics step luôn được ưu tiên xử lý trước.
         pendingBodyCollision = player;
+        pendingWallContact = player.IsAttachedToWall;
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        // An airborne player can land while still inside the same trigger.
+        if (_PlayerWallJump.TryGetBodyOwner(other, out var player) && player.IsAttachedToWall &&
+            player.TryGetComponent(out _PlayerShield shield) && shield.Equipped)
+            OnTriggerEnter2D(other);
     }
 
     private void LateUpdate()
@@ -224,30 +258,57 @@ public class _EnemyPatrol : _DamageableTarget
 
         if (pendingBodyCollision.IsAlive && _GameManager.Instance != null)
         {
-            _GameAudio.Instance?.PlayBirdHit();
-            _GameManager.Instance.TriggerGameOver();
+            if (IsExplosive) Detonate(pendingBodyCollision);
+            else
+            {
+                _GameAudio.Instance?.PlayDroneHit();
+                if (!_PlayerShield.Blocks(pendingBodyCollision, bodyTrigger, pendingWallContact))
+                    _GameManager.Instance.TriggerGameOver();
+            }
         }
 
         pendingBodyCollision = null;
     }
 
-    public override bool ReceiveHit()
+    public override bool ReceiveHit(_PlayerWallJump attacker)
     {
-        if (isDefeated)
+        if (isDefeated || !isActiveAndEnabled || !attacker || !attacker.IsAlive)
         {
             return false;
         }
 
+        if (IsExplosive)
+        {
+            Detonate(attacker);
+            return false;
+        }
+
         isDefeated = true;
-        _GameAudio.Instance?.PlayBirdHit();
+        _GameAudio.Instance?.PlayDroneHit();
 
         if (_GameManager.Instance != null)
         {
-            _GameManager.Instance.EnemyDefeated(defeatedBonus);
+            _GameManager.Instance.EnemyDefeated(defeatedBonus, _SpawnPatternSet.Threat.Drone,
+                spriteRenderer.sprite);
         }
 
         Destroy(gameObject);
         return true;
+    }
+
+    private void Detonate(_PlayerWallJump victim)
+    {
+        if (isDefeated) return;
+        isDefeated = true;
+        bodyTrigger.enabled = false;
+        pendingBodyCollision = null;
+        visuals.EmitBurst();
+        _GameAudio.Instance?.PlayDroneHit();
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+        if (victim.IsBoosting) return;
+        if (!victim.TryGetComponent(out _PlayerShield shield) || !shield.TryConsumeEquipped())
+            _GameManager.Instance?.TriggerGameOver();
     }
 
     private void FaceTowardCenter()
@@ -260,6 +321,7 @@ public class _EnemyPatrol : _DamageableTarget
         if (spriteRenderer != null)
         {
             spriteRenderer.flipX = horizontalDirection < 0f;
+            GetComponent<_SpriteHurtbox>().Refresh();
         }
     }
 

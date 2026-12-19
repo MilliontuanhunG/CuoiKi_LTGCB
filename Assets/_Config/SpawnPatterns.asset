@@ -1,0 +1,278 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1802aff24f3227041b96730834f518b4, type: 3}
+  m_Name: SpawnPatterns
+  m_EditorClassIdentifier: Assembly-CSharp::_SpawnPatternSet
+  seed: 0
+  firstSpawnMeters: 2
+  easyOpeners: 2
+  sentinelSpacing: 8
+  minimumEncounterGap: 1
+  recoverySeconds: 0.45
+  minimumRest: 1.5
+  maximumRest: 2
+  bands:
+  - fromMeters: 0
+    a: 100
+    b: 0
+    c: 0
+    d: 0
+    e: 0
+    sentinel: 0
+  - fromMeters: 100
+    a: 65
+    b: 35
+    c: 0
+    d: 0
+    e: 0
+    sentinel: 0
+  - fromMeters: 300
+    a: 35
+    b: 50
+    c: 15
+    d: 0
+    e: 0
+    sentinel: 0
+  - fromMeters: 600
+    a: 20
+    b: 37
+    c: 25
+    d: 15
+    e: 0
+    sentinel: 3
+  - fromMeters: 963
+    a: 12
+    b: 28
+    c: 30
+    d: 25
+    e: 0
+    sentinel: 5
+  - fromMeters: 1200
+    a: 10
+    b: 20
+    c: 25
+    d: 28
+    e: 12
+    sentinel: 5
+  - fromMeters: 1800
+    a: 5
+    b: 15
+    c: 20
+    d: 30
+    e: 25
+    sentinel: 5
+  patterns:
+  - id: A1
+    tier: 0
+    weight: 1
+    beats:
+    - threat: 0
+      wall: 0
+      at: 0
+  - id: A2
+    tier: 0
+    weight: 1
+    beats:
+    - threat: 1
+      wall: 1
+      at: 0
+    - threat: 0
+      wall: 0
+      at: 1.5
+  - id: B1
+    tier: 1
+    weight: 1
+    beats:
+    - threat: 0
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1.2
+  - id: B2
+    tier: 1
+    weight: 1
+    beats:
+    - threat: 1
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1.35
+  - id: B3
+    tier: 1
+    weight: 1
+    beats:
+    - threat: 2
+      wall: 0
+      at: 0
+  - id: C1
+    tier: 2
+    weight: 1
+    beats:
+    - threat: 3
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1.25
+  - id: C2
+    tier: 2
+    weight: 1
+    beats:
+    - threat: 0
+      wall: 0
+      at: 0
+    - threat: 1
+      wall: 1
+      at: 1.1
+    - threat: 0
+      wall: 0
+      at: 2.2
+  - id: S1
+    tier: 3
+    weight: 1
+    beats:
+    - threat: 4
+      wall: 0
+      at: 0
+  - id: C3
+    tier: 2
+    weight: 1
+    beats:
+    - threat: 2
+      wall: 0
+      at: 0
+    - threat: 1
+      wall: 1
+      at: 1.25
+    - threat: 0
+      wall: 0
+      at: 2.5
+  - id: C4
+    tier: 2
+    weight: 1
+    beats:
+    - threat: 1
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1.25
+    - threat: 0
+      wall: 0
+      at: 2.5
+  - id: D1
+    tier: 4
+    weight: 1
+    beats:
+    - threat: 2
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1.1
+    - threat: 1
+      wall: 0
+      at: 2.2
+    - threat: 0
+      wall: 1
+      at: 3.3
+  - id: D2
+    tier: 4
+    weight: 1
+    beats:
+    - threat: 3
+      wall: 0
+      at: 0
+    - threat: 1
+      wall: 1
+      at: 1.2
+    - threat: 0
+      wall: 0
+      at: 2.3
+    - threat: 0
+      wall: 1
+      at: 3.4
+  - id: D3
+    tier: 4
+    weight: 1
+    beats:
+    - threat: 0
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1.1
+    - threat: 0
+      wall: 0
+      at: 2.2
+    - threat: 1
+      wall: 1
+      at: 3.3
+  - id: E1
+    tier: 5
+    weight: 1
+    beats:
+    - threat: 3
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1
+    - threat: 1
+      wall: 0
+      at: 2
+    - threat: 0
+      wall: 1
+      at: 3
+    - threat: 0
+      wall: 0
+      at: 4
+  - id: E2
+    tier: 5
+    weight: 1
+    beats:
+    - threat: 2
+      wall: 0
+      at: 0
+    - threat: 1
+      wall: 1
+      at: 1
+    - threat: 0
+      wall: 0
+      at: 2
+    - threat: 0
+      wall: 1
+      at: 3
+    - threat: 1
+      wall: 0
+      at: 4
+  - id: E3
+    tier: 5
+    weight: 1
+    beats:
+    - threat: 1
+      wall: 0
+      at: 0
+    - threat: 0
+      wall: 1
+      at: 1
+    - threat: 0
+      wall: 0
+      at: 2
+    - threat: 1
+      wall: 1
+      at: 3
+    - threat: 0
+      wall: 0
+      at: 4

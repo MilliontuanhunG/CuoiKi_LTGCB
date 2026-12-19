@@ -49,6 +49,7 @@ public class _PerfectFeedbackUI : MonoBehaviour
 
     private void OnEnable()
     {
+        _UnstablePanel.RewardGranted += ShowReward;
         if (perfectJumpSystem != null)
         {
             perfectJumpSystem.PerfectConfirmed += ShowPerfect;
@@ -57,6 +58,7 @@ public class _PerfectFeedbackUI : MonoBehaviour
 
     private void OnDisable()
     {
+        _UnstablePanel.RewardGranted -= ShowReward;
         if (perfectJumpSystem != null)
         {
             perfectJumpSystem.PerfectConfirmed -= ShowPerfect;
@@ -71,15 +73,25 @@ public class _PerfectFeedbackUI : MonoBehaviour
 
     private void ShowPerfect(int bonusPoints, int combo, float timing)
     {
+        if (_GameManager.Instance && _GameManager.Instance.Training)
+        {
+            Display("PERFECT!", perfectColor);
+            return;
+        }
+        Display(combo > 1 ? $"PERFECT!  +{bonusPoints}\nCOMBO x{combo}" : $"PERFECT!  +{bonusPoints}", perfectColor);
+    }
+
+    private void ShowReward(string text) => Display(text, new Color(1f, 0.86f, 0.44f));
+
+    private void Display(string text, Color color)
+    {
         if (feedbackRoutine != null)
         {
             StopCoroutine(feedbackRoutine);
         }
 
-        feedbackText.text = combo > 1
-            ? $"PERFECT!  +{bonusPoints}\nCOMBO x{combo}"
-            : $"PERFECT!  +{bonusPoints}";
-        feedbackText.color = perfectColor;
+        feedbackText.text = text;
+        feedbackText.color = color;
         feedbackRoutine = StartCoroutine(AnimateFeedback());
     }
 

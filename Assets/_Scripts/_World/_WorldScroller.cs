@@ -15,7 +15,18 @@ public class _WorldScroller : MonoBehaviour
     public _GameplayConfig Config => gameplayConfig;
     public float DistanceWorldUnits => distanceWorldUnits;
     public float HeightMeters => heightMeters;
-    public float CurrentSpeed => currentSpeed;
+    // CurrentSpeed is the target wall speed in real seconds (also used by FMOD).
+    // Unity already scales deltaTime and the frequency of FixedUpdate during a run.
+    private bool boosted;
+    public float CurrentSpeed => boosted ? currentSpeed * gameplayConfig.BoostMultiplier : currentSpeed;
+    public float SimulationSpeed => gameplayConfig != null ? gameplayConfig.StartingScrollSpeed : 0f;
+    public float GameplayRate => SimulationSpeed > 0f ? CurrentSpeed / SimulationSpeed : 1f;
+
+    public void SetBoost(bool active)
+    {
+        boosted = active;
+        if (isActiveAndEnabled && Time.timeScale > 0f) Time.timeScale = GameplayRate;
+    }
 
     private void Awake()
     {
@@ -39,7 +50,7 @@ public class _WorldScroller : MonoBehaviour
 
     private void FixedUpdate()
     {
-        float distanceThisStep = currentSpeed * Time.fixedDeltaTime;
+        float distanceThisStep = SimulationSpeed * Time.fixedDeltaTime;
         distanceWorldUnits += distanceThisStep;
         heightMeters = distanceWorldUnits / gameplayConfig.WorldUnitsPerMeter;
 
@@ -52,15 +63,31 @@ public class _WorldScroller : MonoBehaviour
             gameplayConfig.StartingScrollSpeed * speedMultiplier,
             gameplayConfig.MaximumScrollSpeed
         );
+
+        // Keep fixedDeltaTime constant: more steps per real second, same distance per step.
+        // Intro, pause and the lose popup own the stopped clock.
+        if (Time.timeScale > 0f && Time.timeScale != GameplayRate)
+        {
+            Time.timeScale = GameplayRate;
+        }
     }
 
     public void ResetProgress()
     {
+        boosted = false;
         distanceWorldUnits = 0f;
         heightMeters = 0f;
         currentSpeed = gameplayConfig != null
             ? gameplayConfig.StartingScrollSpeed
             : 0f;
+    }
+
+    private void OnDisable()
+    {
+        if (Instance == this && Time.timeScale > 0f)
+        {
+            Time.timeScale = 1f;
+        }
     }
 
     private void OnDestroy()

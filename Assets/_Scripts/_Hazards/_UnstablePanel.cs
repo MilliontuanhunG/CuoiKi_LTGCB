@@ -1,53 +1,89 @@
 using UnityEngine;
 
-[RequireComponent(typeof(SpriteRenderer), typeof(Rigidbody2D), typeof(BoxCollider2D))]
+public enum _LabType { Prism, Cryo, Observation }
+
+[RequireComponent(typeof(SpriteRenderer), typeof(Rigidbody2D), typeof(PolygonCollider2D))]
 public class _UnstablePanel : MonoBehaviour
 {
-    private enum PanelState
+    [System.Serializable] private struct LabVisual
     {
-        WaitingToBeSeen,
-        Warning,
-        Dangerous
+        public Sprite sprite;
     }
-
-    [Header("Visibility")]
-    [SerializeField, Range(0f, 1f)] private float warningStartsAtVisibleFraction = 0.5f;
-
-    [Header("Runtime State (Read Only While Playing)")]
-    [SerializeField] private PanelState currentState;
-    [SerializeField] private float stateElapsedTime;
+    [Header("Laboratory variants (left-mounted artwork)")]
+    [SerializeField] private LabVisual prism, cryo, observation;
+    public _LabType Kind { get; private set; }
+    private bool rolled;
+    public static event System.Action<string> RewardGranted;
 
     private SpriteRenderer spriteRenderer;
     private Rigidbody2D body;
-    private BoxCollider2D dangerCollider;
+    private PolygonCollider2D dangerCollider;
     private Camera gameplayCamera;
     private _WorldScroller worldScroller;
     private bool isOnRightWall;
+    private _PlayerWallJump runner;
+    private Rigidbody2D runnerBody;
+    private Vector2 previousSeparation;
+    private readonly System.Collections.Generic.List<RaycastHit2D> contacts = new(20);
 
     public bool IsOnRightWall => isOnRightWall;
 
-    public void Initialize(bool isOnRightWall)
+    private LabVisual VisualFor(_LabType kind) =>
+        kind == _LabType.Prism ? prism : kind == _LabType.Cryo ? cryo : observation;
+
+    // Measured from the mount pivot, not from the centre of the texture.
+    public float DepthBelowSpawnPivot(_LabType kind)
+    {
+        LabVisual style = VisualFor(kind);
+        return style.sprite ? Mathf.Max(0f, -style.sprite.bounds.min.y) * Mathf.Abs(transform.localScale.y) : 0f;
+    }
+
+    public void Initialize(bool isOnRightWall, _LabType kind)
     {
         this.isOnRightWall = isOnRightWall;
-
-        // Sprite goc dung cho tuong trai; lat ngang khi sinh o tuong phai.
+        Kind = kind;
+        LabVisual style = VisualFor(kind);
+        spriteRenderer.sprite = style.sprite;
         spriteRenderer.flipX = isOnRightWall;
+        GetComponent<_SpriteHurtbox>().Refresh();
+    }
 
-        Vector2 offset = dangerCollider.offset;
-        offset.x = Mathf.Abs(offset.x) * (isOnRightWall ? 1f : -1f);
-        dangerCollider.offset = offset;
+    // Called once for a shield impact, including during a jump.
+    public void OnShieldBreak()
+    {
+        if (rolled || !worldScroller || !worldScroller.Config) return;
+        rolled = true;
+        var config = worldScroller.Config;
+        float chance = config.LabChance(Kind);
+        if (chance <= 0 || (chance < 100 && Random.value * 100 >= chance)) return;
+        switch (Kind)
+        {
+            case _LabType.Prism:
+                _PlayerResources.AddGold(config.PrismGoldAmount);
+                RewardGranted?.Invoke($"+{config.PrismGoldAmount} GOLD");
+                break;
+            case _LabType.Cryo:
+                _PlayerResources.GrantHeart();
+                RewardGranted?.Invoke("+1 HEART");
+                break;
+            case _LabType.Observation:
+                if (_PlayerResources.TryGrantNewSkin(out var skin))
+                    RewardGranted?.Invoke(_PlayerResources.ItemName(skin));
+                break;
+        }
     }
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
         body = GetComponent<Rigidbody2D>();
-        dangerCollider = GetComponent<BoxCollider2D>();
+        dangerCollider = GetComponent<PolygonCollider2D>();
         gameplayCamera = Camera.main;
 
-        currentState = PanelState.WaitingToBeSeen;
+        // The panel spawns above the camera. Its physical outline must be live
+        // before the first physics step, independent of render frames and speed.
         dangerCollider.isTrigger = true;
-        dangerCollider.enabled = false;
+        dangerCollider.enabled = true;
 
         body.bodyType = RigidbodyType2D.Kinematic;
         body.gravityScale = 0f;
@@ -59,6 +95,12 @@ public class _UnstablePanel : MonoBehaviour
     private void Start()
     {
         worldScroller = _WorldScroller.Instance;
+        runner = FindAnyObjectByType<_PlayerWallJump>();
+        if (runner)
+        {
+            runnerBody = runner.GetComponent<Rigidbody2D>();
+            previousSeparation = runnerBody.position - body.position;
+        }
 
         if (worldScroller == null || worldScroller.Config == null || gameplayCamera == null)
         {
@@ -74,66 +116,33 @@ public class _UnstablePanel : MonoBehaviour
             return;
         }
 
+        // Triggers sample discrete poses. Sweep the lab back over the last completed
+        // relative step as well, so a flip past a corner cannot skip the whole trigger.
+        if (runnerBody && runner.IsAlive)
+        {
+            Vector2 separation = runnerBody.position - body.position;
+            Vector2 travel = separation - previousSeparation;
+            previousSeparation = separation;
+            if ((runner.IsJumping || runner.CurrentState == _PlayerWallJump.MovementState.Landing) &&
+                travel.sqrMagnitude > 0f)
+            {
+                var filter = new ContactFilter2D { useTriggers = true };
+                int count = dangerCollider.Cast(travel.normalized, filter, contacts, travel.magnitude);
+                for (int i = 0; i < count; i++)
+                {
+                    if (!_PlayerWallJump.TryGetBodyOwner(contacts[i].collider, out var player)) continue;
+                    ResolveContact(player);
+                    return;
+                }
+            }
+        }
+
         Vector2 nextPosition = body.position + Vector2.down *
-            (worldScroller.CurrentSpeed * Time.fixedDeltaTime);
+            (worldScroller.SimulationSpeed * Time.fixedDeltaTime);
         body.MovePosition(nextPosition);
     }
 
     private void Update()
-    {
-        switch (currentState)
-        {
-            case PanelState.WaitingToBeSeen:
-                if (GetVisibleFraction() >= warningStartsAtVisibleFraction)
-                {
-                    BeginWarning();
-                }
-                break;
-
-            case PanelState.Warning:
-                UpdateWarning();
-                break;
-
-        }
-
-        DestroyWhenBelowCamera();
-    }
-
-    private void BeginWarning()
-    {
-        currentState = PanelState.Warning;
-        stateElapsedTime = 0f;
-    }
-
-    private void UpdateWarning()
-    {
-        stateElapsedTime += Time.deltaTime;
-
-        if (stateElapsedTime >= worldScroller.Config.MinimumWarningTime)
-        {
-            currentState = PanelState.Dangerous;
-            stateElapsedTime = 0f;
-            dangerCollider.enabled = true;
-        }
-    }
-
-    private float GetVisibleFraction()
-    {
-        Bounds bounds = spriteRenderer.bounds;
-        if (bounds.size.y <= 0f || gameplayCamera == null)
-        {
-            return 0f;
-        }
-
-        float cameraBottom = gameplayCamera.transform.position.y - gameplayCamera.orthographicSize;
-        float cameraTop = gameplayCamera.transform.position.y + gameplayCamera.orthographicSize;
-        float visibleBottom = Mathf.Max(bounds.min.y, cameraBottom);
-        float visibleTop = Mathf.Min(bounds.max.y, cameraTop);
-        float visibleHeight = Mathf.Max(0f, visibleTop - visibleBottom);
-        return visibleHeight / bounds.size.y;
-    }
-
-    private void DestroyWhenBelowCamera()
     {
         if (gameplayCamera == null)
         {
@@ -150,16 +159,23 @@ public class _UnstablePanel : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (currentState != PanelState.Dangerous ||
-            !other.TryGetComponent(out _PlayerWallJump player) ||
+        if (!isActiveAndEnabled || !_PlayerWallJump.TryGetBodyOwner(other, out var player) ||
             !player.IsAlive)
         {
             return;
         }
 
-        if (_GameManager.Instance != null)
+        ResolveContact(player);
+    }
+
+    private void ResolveContact(_PlayerWallJump player)
+    {
+        // A lab is solid even during a slash. Only the ninja's body can trigger it.
+        if (_GameManager.Instance != null && !_PlayerShield.Blocks(player, dangerCollider, consumeOnContact: true))
         {
-            _GameManager.Instance.TriggerGameOver();
+            _GameManager.Instance.TriggerGameOverAtWall(!isOnRightWall);
         }
     }
+
+    private void OnTriggerStay2D(Collider2D other) => OnTriggerEnter2D(other);
 }

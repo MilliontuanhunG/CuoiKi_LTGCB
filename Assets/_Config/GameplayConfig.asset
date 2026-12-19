@@ -13,17 +13,28 @@ MonoBehaviour:
   m_Name: GameplayConfig
   m_EditorClassIdentifier: Assembly-CSharp::_GameplayConfig
   jumpDuration: 0.3
-  jumpArcHeight: 0.3
+  jumpArcHeight: 0.8
   leftWallAnchorX: -1.75
   rightWallAnchorX: 1.75
   playerViewportHeight: 0.375
   attackWindowStart: 0.05
   attackWindowEnd: 0.95
-  startingScrollSpeed: 3
-  maximumScrollSpeed: 10
-  speedIncreasePer100Meters: 0.25
+  boostSeconds: 5
+  boostMultiplier: 2
+  startingScrollSpeed: 5
+  maximumScrollSpeed: 8
+  speedIncreasePer100Meters: 0.05
+  useSpawnPatterns: 1
+  spawnPatterns: {fileID: 11400000, guid: 5381d18a14b137444b5e0a4e23dbf78d, type: 2}
+  foregroundFallSpeed: 0.009
+  backgroundFallSpeed: 0.006
+  prismGoldChance: 35
+  prismGoldAmount: 10
+  cryoHeartChance: 20
+  observationSkinChance: 5
   worldUnitsPerMeter: 1
-  heightPointsPerMeter: 10
+  heightPointsPerMeter: 1
+  shieldBreakCreditPenalty: 1
   perfectJumpWindow: 0.35
+  perfectMaxGap: 0.6
   minimumPerfectThreatVisibleFraction: 0.5
-  minimumWarningTime: 0.85
