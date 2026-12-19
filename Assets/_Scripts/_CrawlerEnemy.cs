@@ -1,3 +1,4 @@
+using FMODUnity;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
@@ -13,6 +14,15 @@ public class _CrawlerEnemy : _DamageableTarget
     [SerializeField, Range(0f, 1f)] private float laserCrawlerChance = 0.10f;
     [SerializeField, Min(0.01f)] private float laserWidth = 0.045f;
     private _CrawlerLaser laser;
+
+    [Header("Audio")]
+    [SerializeField] private EventReference destroyedEvent;
+    [SerializeField] private EventReference sentinelLaserEvent;
+    [SerializeField, Min(0.5f)] private float laserMaxHearingDistance = 12f;
+
+    [Header("VFX")]
+    [SerializeField] private GameObject burstPrefab;
+    [SerializeField] private AnimationClip burstClip;
 
     private Rigidbody2D body;
     private Collider2D bodyCollider;
@@ -87,7 +97,7 @@ public class _CrawlerEnemy : _DamageableTarget
         {
             activeSentinel = this;
             laser = gameObject.AddComponent<_CrawlerLaser>();
-            laser.Initialize(bodyCollider, spriteRenderer, isOnRightWall, laserWidth);
+            laser.Initialize(bodyCollider, spriteRenderer, isOnRightWall, laserWidth, sentinelLaserEvent, laserMaxHearingDistance);
         }
     }
 
@@ -148,9 +158,15 @@ public class _CrawlerEnemy : _DamageableTarget
         if (pendingBodyCollision.IsAlive && _GameManager.Instance != null &&
             (pendingBodyCollision.IsBoosting || !(laser && laser.AbsorbedThisContact)))
         {
-            _GameAudio.Instance?.PlayCrawlerHit();
-            if (!_PlayerShield.Blocks(pendingBodyCollision, bodyCollider, pendingWallContact))
+
+            bool blocked = _PlayerShield.Blocks(pendingBodyCollision, bodyCollider, pendingWallContact);
+            if (!blocked)
                 _GameManager.Instance.TriggerGameOverAtWall(IsOnLeftWall);
+            else if (!gameObject.activeInHierarchy)
+            {
+                EmitBurst();
+                _GameAudio.Instance?.PlayOneShot(destroyedEvent);
+            }
         }
 
         pendingBodyCollision = null;
@@ -235,8 +251,18 @@ public class _CrawlerEnemy : _DamageableTarget
 
         perfectClaimed = true;
         pendingBodyCollision = null;
+        EmitBurst();
+        _GameAudio.Instance?.PlayOneShot(destroyedEvent);
         gameObject.SetActive(false);
         Destroy(gameObject);
         return true;
+    }
+
+    public void EmitBurst()
+    {
+        if (!burstPrefab) return;
+        Vector3 position = bodyCollider ? bodyCollider.bounds.center : transform.position;
+        var fx = Instantiate(burstPrefab, position, Quaternion.identity);
+        Destroy(fx, burstClip ? burstClip.length : 1f);
     }
 }

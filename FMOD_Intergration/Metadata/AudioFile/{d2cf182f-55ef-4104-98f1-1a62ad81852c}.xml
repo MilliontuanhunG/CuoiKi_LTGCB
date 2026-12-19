@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{d2cf182f-55ef-4104-98f1-1a62ad81852c}">
+		<property name="assetPath">
+			<value>High_Score.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>1.3440000000000001</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{3e0c9e49-55dd-47b6-8a22-507732480fed}</destination>
+		</relationship>
+	</object>
+</objects>

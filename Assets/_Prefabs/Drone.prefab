@@ -95,7 +95,7 @@ SpriteRenderer:
   m_Size: {x: 0.9, y: 0.9}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!50 &7047452013646360524
@@ -139,6 +139,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_EnemyPatrol
   defeatedBonus: 75
   explosiveChance: 0.35
+  destroyedEvent:
+    Guid:
+      Data1: 1934895593
+      Data2: 1228980120
+      Data3: -2111337060
+      Data4: 381956290
+    Path: event:/drone_Destroyed
   swoopDuration: 0.5
   waitDuration: 2
   waitingSideX: 1.35

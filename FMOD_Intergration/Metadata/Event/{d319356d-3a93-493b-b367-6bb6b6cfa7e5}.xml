@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{d319356d-3a93-493b-b367-6bb6b6cfa7e5}">
 		<property name="name">
-			<value>hit_crawler</value>
+			<value>Crawler_Destroyed</value>
 		</property>
 		<property name="outputFormat">
 			<value>0</value>
@@ -84,7 +84,7 @@
 	</object>
 	<object class="MultiSound" id="{ce1d39e5-87b5-49c5-9648-0aba0709ac8a}">
 		<relationship name="sounds">
-			<destination>{f2fa8b85-ee92-4021-8e3d-6b0b29a10b76}</destination>
+			<destination>{93a23b4e-a725-4903-9cd7-334f9788ff64}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{425bcd9b-2479-426e-8e08-6a9f3168b790}">
@@ -99,9 +99,9 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{ebb2332b-46de-4e16-9732-95e11abf476c}" />
-	<object class="SingleSound" id="{f2fa8b85-ee92-4021-8e3d-6b0b29a10b76}">
+	<object class="SingleSound" id="{93a23b4e-a725-4903-9cd7-334f9788ff64}">
 		<relationship name="audioFile">
-			<destination>{25526188-dbfe-4958-92ae-a315c5f31d52}</destination>
+			<destination>{46a6f556-3611-4163-aad6-00d745ffe3bf}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{af681ab3-852f-4ee0-b40c-40ebf82296c5}" />

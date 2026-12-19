@@ -1,3 +1,4 @@
+using FMODUnity;
 using UnityEngine;
 
 public enum _LabType { Prism, Cryo, Observation }
@@ -11,6 +12,11 @@ public class _UnstablePanel : MonoBehaviour
     }
     [Header("Laboratory variants (left-mounted artwork)")]
     [SerializeField] private LabVisual prism, cryo, observation;
+    [Header("Audio")]
+    [SerializeField] private EventReference destroyedEvent;
+    [Header("VFX")]
+    [SerializeField] private GameObject burstPrefab;
+    [SerializeField] private AnimationClip burstClip;
     public _LabType Kind { get; private set; }
     private bool rolled;
     public static event System.Action<string> RewardGranted;
@@ -171,10 +177,24 @@ public class _UnstablePanel : MonoBehaviour
     private void ResolveContact(_PlayerWallJump player)
     {
         // A lab is solid even during a slash. Only the ninja's body can trigger it.
-        if (_GameManager.Instance != null && !_PlayerShield.Blocks(player, dangerCollider, consumeOnContact: true))
+        if (_GameManager.Instance != null)
         {
-            _GameManager.Instance.TriggerGameOverAtWall(!isOnRightWall);
+            if (!_PlayerShield.Blocks(player, dangerCollider, consumeOnContact: true))
+                _GameManager.Instance.TriggerGameOverAtWall(!isOnRightWall);
+            else if (!gameObject.activeInHierarchy)
+            {
+                EmitBurst();
+                _GameAudio.Instance?.PlayOneShot(destroyedEvent);
+            }
         }
+    }
+
+    private void EmitBurst()
+    {
+        if (!burstPrefab) return;
+        Vector3 position = dangerCollider ? dangerCollider.bounds.center : transform.position;
+        var fx = Instantiate(burstPrefab, position, Quaternion.identity);
+        Destroy(fx, burstClip ? burstClip.length : 1f);
     }
 
     private void OnTriggerStay2D(Collider2D other) => OnTriggerEnter2D(other);

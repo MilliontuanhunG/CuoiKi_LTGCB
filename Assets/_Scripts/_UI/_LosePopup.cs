@@ -1,3 +1,4 @@
+using FMODUnity;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -9,6 +10,9 @@ public sealed class _LosePopup : MonoBehaviour
     [SerializeField] private TMP_Text newHighScore;
     [SerializeField] private GameObject rewardRow;
     [SerializeField] private Button tryAgain;
+    [Header("Audio")]
+    [SerializeField] private EventReference highScoreEvent;
+    [SerializeField] private EventReference receiveCoinEvent;
     private float nextHeartRefresh;
 
     public void Show(int beforeReward, int afterReward, bool hasNewHighScore)
@@ -18,6 +22,7 @@ public sealed class _LosePopup : MonoBehaviour
         goldTotal.text = beforeReward.ToString();
         goldAward.text = "+" + Mathf.Max(0, afterReward - beforeReward);
         if (newHighScore != null) newHighScore.gameObject.SetActive(hasNewHighScore);
+        if (hasNewHighScore) _GameAudio.Instance?.PlayOneShot(highScoreEvent);
         RefreshHearts();
         StartCoroutine(RevealReward(beforeReward, afterReward));
     }
@@ -26,6 +31,7 @@ public sealed class _LosePopup : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(0.18f);
         rewardRow.SetActive(true);
+        if (after > before) _GameAudio.Instance?.PlayOneShot(receiveCoinEvent);
         yield return new WaitForSecondsRealtime(0.3f);
         const float duration = 0.55f;
         for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)

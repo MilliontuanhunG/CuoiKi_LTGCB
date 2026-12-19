@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{03b83ba0-daee-407e-b407-66c8754cafd6}">
 		<property name="name">
-			<value>jump</value>
+			<value>Ninja_Jump</value>
 		</property>
 		<property name="outputFormat">
 			<value>0</value>
@@ -84,7 +84,7 @@
 	</object>
 	<object class="MultiSound" id="{6432a741-c2de-4f69-9cde-2c5717098158}">
 		<relationship name="sounds">
-			<destination>{2b39f95d-8162-4921-aa3f-08233cac77d2}</destination>
+			<destination>{3910b43f-8d16-4ccb-b585-f7b8da70ade8}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{432f68b2-44bb-4a1b-b23f-632eedd98a00}">
@@ -99,9 +99,9 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{97b166f4-f96c-46cf-86ee-ad976a3c3bfe}" />
-	<object class="SingleSound" id="{2b39f95d-8162-4921-aa3f-08233cac77d2}">
+	<object class="SingleSound" id="{3910b43f-8d16-4ccb-b585-f7b8da70ade8}">
 		<relationship name="audioFile">
-			<destination>{fdc174e0-e69e-4b32-b67b-18a287482ba2}</destination>
+			<destination>{f3940a19-5b2d-4a76-80b5-fac19ba98d91}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{7ad00253-1674-43a6-82fa-4cbb1d64b5f7}" />

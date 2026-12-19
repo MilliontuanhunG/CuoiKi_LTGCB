@@ -162,6 +162,23 @@ MonoBehaviour:
   destroyBelowCamera: 2
   laserCrawlerChance: 0.1
   laserWidth: 0.045
+  destroyedEvent:
+    Guid:
+      Data1: -753322643
+      Data2: 1228618387
+      Data3: -1234475085
+      Data4: -441987146
+    Path: event:/Crawler_Destroyed
+  sentinelLaserEvent:
+    Guid:
+      Data1: -301864421
+      Data2: 1270851875
+      Data3: -1897985106
+      Data4: 219310525
+    Path: event:/Sentinel_Lazer
+  laserMaxHearingDistance: 12
+  burstPrefab: {fileID: 6602503293457757150, guid: 4d5546c0dc1aff944898ff33e5054c62, type: 3}
+  burstClip: {fileID: 7400000, guid: 44625bf99fafd1c4e947cf9fa49f46f1, type: 2}
 --- !u!60 &824998568669743534
 PolygonCollider2D:
   m_ObjectHideFlags: 0

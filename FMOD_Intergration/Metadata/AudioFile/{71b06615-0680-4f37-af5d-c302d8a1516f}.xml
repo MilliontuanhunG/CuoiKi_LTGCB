@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{25526188-dbfe-4958-92ae-a315c5f31d52}">
+	<object class="AudioFile" id="{71b06615-0680-4f37-af5d-c302d8a1516f}">
 		<property name="assetPath">
-			<value>hit_crawler.wav</value>
+			<value>Panel_Destroyed.mp3</value>
 		</property>
 		<property name="frequencyInKHz">
-			<value>22.0499992</value>
+			<value>44.0999985</value>
 		</property>
 		<property name="channelCount">
 			<value>1</value>
 		</property>
 		<property name="length">
-			<value>0.74879818594104308</value>
+			<value>0.47020408163265304</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{3e0c9e49-55dd-47b6-8a22-507732480fed}</destination>

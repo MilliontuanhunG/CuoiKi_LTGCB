@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{6539abb6-b381-4a15-a7b3-31f9a28d8878}">
+		<property name="name">
+			<value>LaserProximity</value>
+		</property>
+		<relationship name="folder">
+			<destination>{6022565d-32a7-46ae-bf21-eed80f11e75d}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{0f951196-6e5d-4687-8676-056a2759f892}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{0f951196-6e5d-4687-8676-056a2759f892}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

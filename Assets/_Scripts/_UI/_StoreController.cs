@@ -1,3 +1,4 @@
+using FMODUnity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -6,6 +7,8 @@ public sealed class _StoreController : MonoBehaviour
 {
     [SerializeField] private TMP_Text heartCount, goldCount, clock;
     [SerializeField] private _RefillArrow arrow;
+    [Header("Audio")]
+    [SerializeField] private EventReference receiveCoinEvent;
     private long lastSecond;
     private bool leaving;
 
@@ -39,7 +42,10 @@ public sealed class _StoreController : MonoBehaviour
     public void ClaimAstronautPack()
     {
         if (leaving) return;
+        int goldBefore = _PlayerResources.Gold;
         _PlayerResources.GrantAstronautPack();
+        if (_PlayerResources.Gold > goldBefore)
+            _GameAudio.Instance?.PlayOneShot(receiveCoinEvent);
         Refresh();
     }
 

@@ -1679,7 +1679,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4283147324
   m_fontColor: {r: 0.23529412, g: 0.6431373, b: 0.29411766, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1692,7 +1692,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2219,6 +2219,13 @@ MonoBehaviour:
   goldCount: {fileID: 785571124}
   clock: {fileID: 1302190008}
   arrow: {fileID: 400459625}
+  receiveCoinEvent:
+    Guid:
+      Data1: -977754560
+      Data2: 1238887726
+      Data3: -117668461
+      Data4: -268414634
+    Path: event:/Recieve_Coin
 --- !u!114 &410776244
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9817,7 +9824,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 500, y: -755}
+  m_AnchoredPosition: {x: 463.6422, y: -755}
   m_SizeDelta: {x: 1178, y: 1502}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1765298810
@@ -10224,7 +10231,7 @@ RectTransform:
   m_GameObject: {fileID: 1900835880}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5936398, y: 0.5936398, z: 0.5936398}
+  m_LocalScale: {x: 0.7663557, y: 0.7663557, z: 0.7663557}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 777889316}

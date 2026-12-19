@@ -1,3 +1,4 @@
+using FMODUnity;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(SpriteRenderer))]
@@ -19,6 +20,9 @@ public class _EnemyPatrol : _DamageableTarget
     internal bool Diving => currentState == FlightState.Diving;
     internal bool Hovering => currentState == FlightState.Waiting;
     private _DroneVisuals visuals;
+
+    [Header("Audio")]
+    [SerializeField] private EventReference destroyedEvent;
 
     [Header("Swoop And Wait")]
     [SerializeField, Min(0.05f)] private float swoopDuration = 0.5f;
@@ -261,9 +265,14 @@ public class _EnemyPatrol : _DamageableTarget
             if (IsExplosive) Detonate(pendingBodyCollision);
             else
             {
-                _GameAudio.Instance?.PlayDroneHit();
-                if (!_PlayerShield.Blocks(pendingBodyCollision, bodyTrigger, pendingWallContact))
+                bool blocked = _PlayerShield.Blocks(pendingBodyCollision, bodyTrigger, pendingWallContact);
+                if (!blocked)
                     _GameManager.Instance.TriggerGameOver();
+                else if (!gameObject.activeInHierarchy)
+                {
+                    visuals.EmitBurst();
+                    _GameAudio.Instance?.PlayOneShot(destroyedEvent);
+                }
             }
         }
 
@@ -284,7 +293,8 @@ public class _EnemyPatrol : _DamageableTarget
         }
 
         isDefeated = true;
-        _GameAudio.Instance?.PlayDroneHit();
+        visuals.EmitBurst();
+        _GameAudio.Instance?.PlayOneShot(destroyedEvent);
 
         if (_GameManager.Instance != null)
         {
@@ -303,7 +313,7 @@ public class _EnemyPatrol : _DamageableTarget
         bodyTrigger.enabled = false;
         pendingBodyCollision = null;
         visuals.EmitBurst();
-        _GameAudio.Instance?.PlayDroneHit();
+        _GameAudio.Instance?.PlayOneShot(destroyedEvent);
         gameObject.SetActive(false);
         Destroy(gameObject);
         if (victim.IsBoosting) return;

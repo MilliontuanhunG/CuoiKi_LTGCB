@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
@@ -21,9 +22,12 @@ public sealed class _GameAudio : MonoBehaviour
     private const float FadeInSeconds = 0.20f;
     private const string ButtonOnEvent = "event:/button_ON";
     private const string ButtonOffEvent = "event:/button_OFF";
-    private const string FootstepsEvent = "event:/footsteps";
+    private const string FootstepsEvent = "event:/Ninja_Run";
+    private Bus masterBus;
     private Bus musicBus;
     private Bus soundBus;
+    private bool busesReady;
+    private readonly List<EventInstance> activeOneShots = new();
     private EventInstance music;
     private Coroutine musicTransition;
     private float musicVolume;
@@ -68,21 +72,37 @@ public sealed class _GameAudio : MonoBehaviour
 
     private void Start()
     {
+        if (!EnsureBuses()) return;
+
+        if (!music.isValid() && musicTransition == null)
+        {
+            wantsGameMusic = SceneManager.GetActiveScene().name == "Game";
+            StartMusic(wantsGameMusic, 1f);
+        }
+    }
+
+    private bool EnsureBuses()
+    {
+        if (busesReady && soundBus.isValid() && musicBus.isValid()) return true;
+
         try
         {
+            masterBus = RuntimeManager.GetBus("bus:/");
             musicBus = RuntimeManager.GetBus("bus:/BG");
             soundBus = RuntimeManager.GetBus("bus:/SoundFX");
             musicBus.setVolume(MusicVolume);
             musicBus.setMute(!SoundEnabled);
             soundBus.setVolume(SfxVolume);
-            soundBus.setMute(!SoundEnabled);
-
-            wantsGameMusic = SceneManager.GetActiveScene().name == "Game";
-            StartMusic(wantsGameMusic, 1f);
+            bool muteSfx = !SoundEnabled && !soundOffFeedback.isValid();
+            soundBus.setMute(muteSfx);
+            if (masterBus.isValid()) masterBus.setMute(muteSfx);
+            busesReady = true;
+            return true;
         }
         catch (System.Exception exception)
         {
             Debug.LogWarning($"FMOD audio setup failed. Check the built banks: {exception.Message}", this);
+            return false;
         }
     }
 
@@ -130,7 +150,7 @@ public sealed class _GameAudio : MonoBehaviour
         if (volume == MusicVolume) return;
 
         MusicVolume = volume;
-        if (musicBus.isValid()) musicBus.setVolume(volume);
+        if (EnsureBuses() && musicBus.isValid()) musicBus.setVolume(volume);
         PlayerPrefs.SetFloat(MusicVolumeKey, volume);
         volumesDirty = true;
     }
@@ -140,7 +160,7 @@ public sealed class _GameAudio : MonoBehaviour
         volume = Mathf.Clamp01(volume);
         if (volume == SfxVolume) return;
         SfxVolume = volume;
-        if (soundBus.isValid()) soundBus.setVolume(volume);
+        if (EnsureBuses() && soundBus.isValid()) soundBus.setVolume(volume);
         PlayerPrefs.SetFloat(SfxVolumeKey, volume);
         volumesDirty = true;
     }
@@ -164,36 +184,46 @@ public sealed class _GameAudio : MonoBehaviour
 
         ReleaseSoundOffFeedback();
         SoundEnabled = enabled;
-        if (!enabled) StopFootsteps();
+        if (!enabled)
+        {
+            StopFootsteps();
+            StopActiveOneShots();
+        }
         SaveSetting(MasterKey, enabled);
+        EnsureBuses();
         if (musicBus.isValid()) musicBus.setMute(!enabled);
         MasterChanged?.Invoke(enabled);
         if (!soundBus.isValid()) return;
 
         if (enabled)
         {
+            if (masterBus.isValid()) masterBus.setMute(false);
             soundBus.setMute(false);
             PlayToggle(true);
             return;
         }
 
         // Block new SFX now, but let the off confirmation finish before muting its bus.
-        try
+        if (SfxVolume > 0f)
         {
-            soundOffFeedback = RuntimeManager.CreateInstance(ButtonOffEvent);
-            if (soundOffFeedback.start() == FMOD.RESULT.OK)
+            try
             {
-                soundOffDeadline = Time.unscaledTime + 3f;
-                return;
+                soundOffFeedback = RuntimeManager.CreateInstance(ButtonOffEvent);
+                if (soundOffFeedback.start() == FMOD.RESULT.OK)
+                {
+                    soundOffDeadline = Time.unscaledTime + 3f;
+                    return;
+                }
             }
-        }
-        catch (EventNotFoundException)
-        {
-            Debug.LogWarning($"FMOD event not found: {ButtonOffEvent}", this);
+            catch (EventNotFoundException)
+            {
+                Debug.LogWarning($"FMOD event not found: {ButtonOffEvent}", this);
+            }
         }
 
         ReleaseSoundOffFeedback();
         soundBus.setMute(true);
+        if (masterBus.isValid()) masterBus.setMute(true);
     }
 
     private void Update()
@@ -210,6 +240,7 @@ public sealed class _GameAudio : MonoBehaviour
 
         ReleaseSoundOffFeedback();
         if (soundBus.isValid()) soundBus.setMute(!SoundEnabled);
+        if (masterBus.isValid()) masterBus.setMute(!SoundEnabled);
     }
 
     private IEnumerator TransitionMusic(bool toGame)
@@ -320,12 +351,24 @@ public sealed class _GameAudio : MonoBehaviour
     private void PlayJump()
     {
         StopFootsteps();
-        PlaySound("event:/jump");
+        PlaySound("event:/Ninja_Jump");
     }
 
-    public void PlayDroneHit() => PlaySound("event:/hit_bird"); // Existing FMOD bank event.
+    public void PlayOneShot(EventReference eventReference)
+    {
+        if (eventReference.IsNull || !SoundEnabled || !EnsureBuses() || !soundBus.isValid()) return;
 
-    public void PlayCrawlerHit() => PlaySound("event:/hit_crawler");
+        try
+        {
+            StartTrackedOneShot(RuntimeManager.CreateInstance(eventReference));
+        }
+        catch (EventNotFoundException)
+        {
+            Debug.LogWarning($"FMOD event not found: {eventReference}", this);
+        }
+    }
+
+
 
     private void PlayPerfectDodge(int bonusPoints, int combo, float timing) =>
         PlaySound("event:/dodgeSFX");
@@ -381,10 +424,51 @@ public sealed class _GameAudio : MonoBehaviour
 
     private void PlaySound(string eventPath)
     {
-        if (SoundEnabled && soundBus.isValid())
+        if (!SoundEnabled || !EnsureBuses() || !soundBus.isValid()) return;
+
+        try
         {
-            RuntimeManager.PlayOneShot(eventPath);
+            StartTrackedOneShot(RuntimeManager.CreateInstance(eventPath));
         }
+        catch (EventNotFoundException)
+        {
+            Debug.LogWarning($"FMOD event not found: {eventPath}", this);
+        }
+    }
+
+    private void StartTrackedOneShot(EventInstance instance)
+    {
+        if (!instance.isValid()) return;
+
+        for (int i = activeOneShots.Count - 1; i >= 0; i--)
+        {
+            EventInstance existing = activeOneShots[i];
+            if (!existing.isValid() ||
+                existing.getPlaybackState(out PLAYBACK_STATE state) != FMOD.RESULT.OK ||
+                state == PLAYBACK_STATE.STOPPED)
+            {
+                activeOneShots.RemoveAt(i);
+            }
+        }
+
+        if (instance.start() == FMOD.RESULT.OK)
+        {
+            activeOneShots.Add(instance);
+        }
+        instance.release();
+    }
+
+    private void StopActiveOneShots()
+    {
+        for (int i = 0; i < activeOneShots.Count; i++)
+        {
+            EventInstance instance = activeOneShots[i];
+            if (instance.isValid())
+            {
+                instance.stop(STOP_MODE.IMMEDIATE);
+            }
+        }
+        activeOneShots.Clear();
     }
 
     private static void SaveSetting(string key, bool enabled)
@@ -397,6 +481,7 @@ public sealed class _GameAudio : MonoBehaviour
     {
         SceneManager.sceneLoaded -= BindSceneAudio;
         ReleaseSoundOffFeedback();
+        StopActiveOneShots();
         StopFootsteps();
         if (footsteps.isValid()) footsteps.release();
         ReleaseMusic();

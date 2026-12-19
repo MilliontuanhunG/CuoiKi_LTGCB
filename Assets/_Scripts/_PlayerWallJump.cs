@@ -1,3 +1,4 @@
+using FMODUnity;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -22,6 +23,9 @@ public class _PlayerWallJump : MonoBehaviour
 
     [Header("Starting Side")]
     [SerializeField] private bool startsOnLeftWall = true;
+
+    [Header("Audio")]
+    [SerializeField] private EventReference landEvent;
 
     private readonly List<RaycastResult> uiRaycastResults = new();
 
@@ -233,6 +237,7 @@ public class _PlayerWallJump : MonoBehaviour
             body.position = jumpTargetPosition;
             isOnLeftWall = !isOnLeftWall;
             ChangeState(MovementState.Landing);
+            _GameAudio.Instance?.PlayOneShot(landEvent);
             // Protect the landing physics step itself, before JumpCompleted.
             if (Boost) Boost.OnLanded();
         }

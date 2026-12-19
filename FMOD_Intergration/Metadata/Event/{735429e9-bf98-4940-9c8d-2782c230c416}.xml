@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.03.00">
 	<object class="Event" id="{735429e9-bf98-4940-9c8d-2782c230c416}">
 		<property name="name">
-			<value>hit_bird</value>
+			<value>Drone_Destroyed</value>
 		</property>
 		<property name="outputFormat">
 			<value>0</value>
@@ -84,7 +84,7 @@
 	</object>
 	<object class="MultiSound" id="{99a938e8-8597-484b-a744-dd7a7ba67475}">
 		<relationship name="sounds">
-			<destination>{0de31903-9e74-4df9-912d-0284d4cd7500}</destination>
+			<destination>{a831792a-5f7e-415f-bf50-3ccba6949cbd}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusEffectChain" id="{f336808b-1375-4a81-8afe-c6bb2e48e62f}">
@@ -99,9 +99,9 @@
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{cf19b422-e455-491e-84e0-d6683e4bceaa}" />
-	<object class="SingleSound" id="{0de31903-9e74-4df9-912d-0284d4cd7500}">
+	<object class="SingleSound" id="{a831792a-5f7e-415f-bf50-3ccba6949cbd}">
 		<relationship name="audioFile">
-			<destination>{51dd51e3-6b91-4481-a3a9-48eabd971c2b}</destination>
+			<destination>{77430d7b-00c8-48d6-bb97-1b1247ed79dd}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusFader" id="{436da2bb-b80d-46f9-85d0-4ecc9b433343}" />

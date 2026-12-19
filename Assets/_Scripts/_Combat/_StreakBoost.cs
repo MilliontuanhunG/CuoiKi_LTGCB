@@ -1,3 +1,4 @@
+using FMODUnity;
 using System;
 using UnityEngine;
 using Threat = _SpawnPatternSet.Threat;
@@ -8,6 +9,8 @@ using Threat = _SpawnPatternSet.Threat;
 public sealed class _StreakBoost : MonoBehaviour
 {
     public const int Required = 3;
+    [Header("Audio")]
+    [SerializeField] private EventReference streakBoostEvent;
     private readonly Sprite[] icons = new Sprite[Required];
     private _PlayerWallJump player;
     public Threat Kind { get; private set; }
@@ -42,6 +45,7 @@ public sealed class _StreakBoost : MonoBehaviour
         SecondsLeft = player.Config.BoostSeconds;
         startedFrame = Time.frameCount;
         _WorldScroller.Instance.SetBoost(true);
+        _GameAudio.Instance?.PlayOneShot(streakBoostEvent);
         Changed?.Invoke();
     }
 

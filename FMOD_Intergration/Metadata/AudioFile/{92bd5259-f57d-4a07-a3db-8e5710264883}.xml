@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{fdc174e0-e69e-4b32-b67b-18a287482ba2}">
+	<object class="AudioFile" id="{92bd5259-f57d-4a07-a3db-8e5710264883}">
 		<property name="assetPath">
-			<value>jump.wav</value>
+			<value>Recieve_Coin.mp3</value>
 		</property>
 		<property name="frequencyInKHz">
-			<value>22.0499992</value>
+			<value>24</value>
 		</property>
 		<property name="channelCount">
-			<value>1</value>
+			<value>2</value>
 		</property>
 		<property name="length">
-			<value>0.3888888888888889</value>
+			<value>1.968</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{3e0c9e49-55dd-47b6-8a22-507732480fed}</destination>

@@ -141,9 +141,15 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: dfdaa90ba254a3644a00cceeb225ffe2, type: 3}
   observation:
     sprite: {fileID: 21300000, guid: b54ecf32ecbe1af4ca04600516cf3ae2, type: 3}
-  warningStartsAtVisibleFraction: 0.5
-  currentState: 0
-  stateElapsedTime: 0
+  destroyedEvent:
+    Guid:
+      Data1: 1675182985
+      Data2: 1136927920
+      Data3: 2065321347
+      Data4: -952924805
+    Path: event:/Panel_Destroyed
+  burstPrefab: {fileID: 6602503293457757150, guid: 4d5546c0dc1aff944898ff33e5054c62, type: 3}
+  burstClip: {fileID: 7400000, guid: 44625bf99fafd1c4e947cf9fa49f46f1, type: 2}
 --- !u!60 &3821167865776918671
 PolygonCollider2D:
   m_ObjectHideFlags: 0

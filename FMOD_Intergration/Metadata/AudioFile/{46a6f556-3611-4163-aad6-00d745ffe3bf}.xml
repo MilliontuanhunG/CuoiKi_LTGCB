@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{51dd51e3-6b91-4481-a3a9-48eabd971c2b}">
+	<object class="AudioFile" id="{46a6f556-3611-4163-aad6-00d745ffe3bf}">
 		<property name="assetPath">
-			<value>hit_bird.wav</value>
+			<value>Crawler_Destroyed.mp3</value>
 		</property>
 		<property name="frequencyInKHz">
-			<value>22.0499992</value>
+			<value>44.0999985</value>
 		</property>
 		<property name="channelCount">
 			<value>1</value>
 		</property>
 		<property name="length">
-			<value>0.85328798185941046</value>
+			<value>0.91428571428571426</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{3e0c9e49-55dd-47b6-8a22-507732480fed}</destination>

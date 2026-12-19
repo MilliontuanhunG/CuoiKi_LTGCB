@@ -27,7 +27,7 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &-8026584622698826704
+--- !u!114 &-8894994359324545464
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -37,14 +37,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/jump
+  m_Name: event:/drone_Destroyed
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/jump
+  Path: event:/drone_Destroyed
   Guid:
-    Data1: 62405536
-    Data2: 1082055406
-    Data3: -932837452
-    Data4: -693154699
+    Data1: 1934895593
+    Data2: 1228980120
+    Data3: -2111337060
+    Data4: 381956290
   Banks:
   - {fileID: -335295542704891912}
   IsStream: 0
@@ -80,7 +80,34 @@ MonoBehaviour:
   Parameters: []
   MinDistance: 1
   MaxDistance: 20
-  Length: 253074
+  Length: 31272
+--- !u!114 &-5854733479850299863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Panel_Destroyed
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Panel_Destroyed
+  Guid:
+    Data1: 1675182985
+    Data2: 1136927920
+    Data3: 2065321347
+    Data4: -952924805
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-5253772019741453900
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -96,9 +123,91 @@ MonoBehaviour:
   Path: FMOD_Intergration/Build/Desktop/BG.bank
   Name: BG
   StudioPath: bank:/BG
-  lastModified: 639317105277566727
+  lastModified: 639333190279733211
   FileSizes: []
   Exists: 1
+--- !u!114 &-4889598613210659532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Streak_Boost
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Streak_Boost
+  Guid:
+    Data1: -1778330710
+    Data2: 1243528674
+    Data3: 1610751663
+    Data4: 2129687579
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-4261275262627224877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Sentinel_Lazer
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Sentinel_Lazer
+  Guid:
+    Data1: -301864421
+    Data2: 1270851875
+    Data3: -1897985106
+    Data4: 219310525
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters:
+  - {fileID: 5890257996239563197}
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 5616
+--- !u!114 &-3839866923327312653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/High_Score
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/High_Score
+  Guid:
+    Data1: -1278354552
+    Data2: 1172035855
+    Data3: -1559734615
+    Data4: 1446160631
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-3440647238816191955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127,60 +236,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 253363
---- !u!114 &-2921449274454892537
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/hit_crawler
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/hit_crawler
-  Guid:
-    Data1: -753322643
-    Data2: 1228618387
-    Data3: -1234475085
-    Data4: -441987146
-  Banks:
-  - {fileID: -335295542704891912}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
---- !u!114 &-2824945281175708775
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/footsteps
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/footsteps
-  Guid:
-    Data1: 1727492
-    Data2: 1338608060
-    Data3: -454049617
-    Data4: 961634719
-  Banks:
-  - {fileID: -335295542704891912}
-  IsStream: 1
-  Is3D: 0
-  IsOneShot: 0
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 10965
 --- !u!114 &-2125232440376556649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,6 +260,60 @@ MonoBehaviour:
   IsGlobal: 0
   Labels: []
   Exists: 1
+--- !u!114 &-816368323772003872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ninja_Jump
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ninja_Jump
+  Guid:
+    Data1: 62405536
+    Data2: 1082055406
+    Data3: -932837452
+    Data4: -693154699
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &-475210933772967179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Recieve_Coin
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Recieve_Coin
+  Guid:
+    Data1: -977754560
+    Data2: 1238887726
+    Data3: -117668461
+    Data4: -268414634
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &-335295542704891912
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,9 +329,36 @@ MonoBehaviour:
   Path: FMOD_Intergration/Build/Desktop/SFX.bank
   Name: SFX
   StudioPath: bank:/SFX
-  lastModified: 639317105279543884
+  lastModified: 639333190280369901
   FileSizes: []
   Exists: 1
+--- !u!114 &-261662588275524497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Shield_Break
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Shield_Break
+  Guid:
+    Data1: -241382081
+    Data2: 1216003702
+    Data3: -2137943143
+    Data4: -1590574980
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -240,44 +376,71 @@ MonoBehaviour:
   - {fileID: -5253772019741453900}
   - {fileID: -335295542704891912}
   EditorEvents:
-  - {fileID: -8026584622698826704}
-  - {fileID: -2824945281175708775}
   - {fileID: 4315140813506542912}
   - {fileID: -8994143599145090578}
   - {fileID: 727830546779999370}
-  - {fileID: -2921449274454892537}
-  - {fileID: 5828817573426790950}
   - {fileID: -6793194975207533680}
   - {fileID: -3440647238816191955}
   - {fileID: 1378340574286892681}
+  - {fileID: 6885981630668807643}
+  - {fileID: -816368323772003872}
+  - {fileID: -8894994359324545464}
+  - {fileID: -4261275262627224877}
+  - {fileID: 1274432316934177422}
+  - {fileID: -261662588275524497}
+  - {fileID: -475210933772967179}
+  - {fileID: 6349332909040541258}
+  - {fileID: -3839866923327312653}
+  - {fileID: -5854733479850299863}
+  - {fileID: 1973895357230973880}
+  - {fileID: -4889598613210659532}
+  - {fileID: 4143685325734991174}
   EditorParameters: []
   MasterBanks:
   - {fileID: -5253772019741453900}
   StringsBanks:
   - {fileID: 5863623040170638555}
   cacheVersion: 131860
-  cacheTime: 639317105279543884
+  cacheTime: 639333190280369901
   SerializableEventsDict:
-  - key: event:/jump
-    index: 0
-  - key: event:/footsteps
-    index: 1
   - key: event:/button_OFF
-    index: 2
+    index: 0
   - key: event:/fall
-    index: 3
+    index: 1
   - key: event:/button_ON
-    index: 4
-  - key: event:/hit_crawler
-    index: 5
-  - key: event:/hit_bird
-    index: 6
+    index: 2
   - key: event:/background_Main_Music
-    index: 7
+    index: 3
   - key: event:/background_Gameplay_Music
-    index: 8
+    index: 4
   - key: event:/dodgeSFX
+    index: 5
+  - key: event:/Crawler_Destroyed
+    index: 6
+  - key: event:/Ninja_Jump
+    index: 7
+  - key: event:/drone_Destroyed
+    index: 8
+  - key: event:/Sentinel_Lazer
     index: 9
+  - key: event:/Ninja_Run
+    index: 10
+  - key: event:/Shield_Break
+    index: 11
+  - key: event:/Recieve_Coin
+    index: 12
+  - key: event:/Ninja_Pickup_Shield_Store
+    index: 13
+  - key: event:/High_Score
+    index: 14
+  - key: event:/Panel_Destroyed
+    index: 15
+  - key: event:/Ninja_Jump_Land
+    index: 16
+  - key: event:/Streak_Boost
+    index: 17
+  - key: event:/Ninja_Pickup_Shield
+    index: 18
 --- !u!114 &727830546779999370
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,6 +468,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
+--- !u!114 &1274432316934177422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ninja_Run
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ninja_Run
+  Guid:
+    Data1: 1727492
+    Data2: 1338608060
+    Data3: -454049617
+    Data4: 961634719
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 0
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 3082
 --- !u!114 &1378340574286892681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -323,6 +513,60 @@ MonoBehaviour:
     Data2: 1298866594
     Data3: -489959289
     Data4: 534317806
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &1973895357230973880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ninja_Jump_Land
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ninja_Jump_Land
+  Guid:
+    Data1: -618231899
+    Data2: 1266681527
+    Data3: 1718225046
+    Data4: 814630973
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &4143685325734991174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ninja_Pickup_Shield
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ninja_Pickup_Shield
+  Guid:
+    Data1: -999831310
+    Data2: 1164153426
+    Data3: -987064186
+    Data4: 813734813
   Banks:
   - {fileID: -335295542704891912}
   IsStream: 0
@@ -359,33 +603,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 0
---- !u!114 &5828817573426790950
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/hit_bird
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/hit_bird
-  Guid:
-    Data1: 1934895593
-    Data2: 1228980120
-    Data3: -2111337060
-    Data4: 381956290
-  Banks:
-  - {fileID: -335295542704891912}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 0
 --- !u!114 &5863623040170638555
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -401,8 +618,86 @@ MonoBehaviour:
   Path: FMOD_Intergration/Build/Desktop/BG.strings.bank
   Name: BG.strings
   StudioPath: bank:/BG.strings
-  lastModified: 639317105277576755
+  lastModified: 639333190279743195
   FileSizes:
   - Name: 
-    Value: 1364
+    Value: 1848
   Exists: 1
+--- !u!114 &5890257996239563197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
+  m_Name: parameter:/Sentinel_Lazer/LaserProximity
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorParamRef
+  Name: LaserProximity
+  StudioPath: 
+  Min: 0
+  Max: 1
+  Default: 0
+  ID:
+    data1: 3020910106
+    data2: 1619892989
+  Type: 0
+  IsGlobal: 0
+  Labels: []
+  Exists: 1
+--- !u!114 &6349332909040541258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Ninja_Pickup_Shield_Store
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Ninja_Pickup_Shield_Store
+  Guid:
+    Data1: 1572972909
+    Data2: 1317138719
+    Data3: -1007778688
+    Data4: -138023946
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0
+--- !u!114 &6885981630668807643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Crawler_Destroyed
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Crawler_Destroyed
+  Guid:
+    Data1: -753322643
+    Data2: 1228618387
+    Data3: -1234475085
+    Data4: -441987146
+  Banks:
+  - {fileID: -335295542704891912}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 0

@@ -1,3 +1,4 @@
+using FMODUnity;
 using System;
 using UnityEngine;
 
@@ -6,6 +7,10 @@ public sealed class _PlayerShield : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer aura;
     [SerializeField, Min(0f)] private float spinDegreesPerSecond = 120f;
+    [Header("Audio")]
+    [SerializeField] private EventReference shieldEquipEvent;
+    [SerializeField] private EventReference shieldStoreEvent;
+    [SerializeField] private EventReference shieldBreakEvent;
     private _PlayerWallJump player;
     public bool Equipped { get; private set; }
     private int runReserve;
@@ -25,8 +30,16 @@ public sealed class _PlayerShield : MonoBehaviour
     public bool Collect()
     {
         if (!CanUse) return false;
-        if (Equipped) runReserve++;
-        else Equipped = true;
+        if (Equipped)
+        {
+            runReserve++;
+            _GameAudio.Instance?.PlayOneShot(shieldStoreEvent);
+        }
+        else
+        {
+            Equipped = true;
+            _GameAudio.Instance?.PlayOneShot(shieldEquipEvent);
+        }
         Refresh();
         return true;
     }
@@ -37,6 +50,7 @@ public sealed class _PlayerShield : MonoBehaviour
         if (runReserve > 0) runReserve--;
         else if (!_PlayerResources.TryUseStoredShield()) return;
         Equipped = true;
+        _GameAudio.Instance?.PlayOneShot(shieldEquipEvent);
         Refresh();
     }
 
@@ -71,6 +85,7 @@ public sealed class _PlayerShield : MonoBehaviour
     {
         if (!Equipped) return false;
         Equipped = false;
+        _GameAudio.Instance?.PlayOneShot(shieldBreakEvent);
         _GameManager.Instance?.ShieldBroken();
         Refresh();
         return true;

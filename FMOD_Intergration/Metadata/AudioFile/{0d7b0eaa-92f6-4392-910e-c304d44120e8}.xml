@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{0d7b0eaa-92f6-4392-910e-c304d44120e8}">
+		<property name="assetPath">
+			<value>Sentinel_Lazer.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>22.0499992</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>5.6163265306122447</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{3e0c9e49-55dd-47b6-8a22-507732480fed}</destination>
+		</relationship>
+	</object>
+</objects>

@@ -1399,6 +1399,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_PlayerWallJump
   gameplayConfig: {fileID: 11400000, guid: 00d84dc9ef3243c28768f9f2030265f6, type: 2}
   startsOnLeftWall: 1
+  landEvent:
+    Guid:
+      Data1: -618231899
+      Data2: 1266681527
+      Data3: 1718225046
+      Data4: 814630973
+    Path: event:/Ninja_Jump_Land
   currentState: 0
 --- !u!61 &226496016
 BoxCollider2D:
@@ -1576,6 +1583,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::_PlayerShield
   aura: {fileID: 1127141860}
   spinDegreesPerSecond: 120
+  shieldEquipEvent:
+    Guid:
+      Data1: -999831310
+      Data2: 1164153426
+      Data3: -987064186
+      Data4: 813734813
+    Path: event:/Ninja_Pickup_Shield
+  shieldStoreEvent:
+    Guid:
+      Data1: 1572972909
+      Data2: 1317138719
+      Data3: -1007778688
+      Data4: -138023946
+    Path: event:/Ninja_Pickup_Shield_Store
+  shieldBreakEvent:
+    Guid:
+      Data1: -241382081
+      Data2: 1216003702
+      Data3: -2137943143
+      Data4: -1590574980
+    Path: event:/Shield_Break
 --- !u!114 &226496024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1588,6 +1616,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e04cb7f160a1ef4dae16a7d9cf14ab7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_StreakBoost
+  streakBoostEvent:
+    Guid:
+      Data1: -1778330710
+      Data2: 1243528674
+      Data3: 1610751663
+      Data4: 2129687579
+    Path: event:/Streak_Boost
 --- !u!1 &227550060
 GameObject:
   m_ObjectHideFlags: 0
@@ -1872,7 +1907,7 @@ RectTransform:
   m_GameObject: {fileID: 233697644}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.59389853, y: 0.59389853, z: 0.59389853}
+  m_LocalScale: {x: 0.7663557, y: 0.7663557, z: 0.7663557}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 474882589}
@@ -1928,7 +1963,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 489.82822, y: -1143}
+  m_AnchoredPosition: {x: 102.183586, y: -1143}
   m_SizeDelta: {x: 496, y: 232}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &252165762
@@ -2483,7 +2518,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -254.12967, y: -1112}
+  m_AnchoredPosition: {x: -546.7268, y: -1112}
   m_SizeDelta: {x: 509, y: 352}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &299323474
@@ -3694,7 +3729,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: -1102}
-  m_SizeDelta: {x: 2099.6284, y: 579}
+  m_SizeDelta: {x: 1260.9741, y: 579}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &474882590
 MonoBehaviour:
@@ -4679,7 +4714,7 @@ RectTransform:
   m_GameObject: {fileID: 698166986}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.59389853, y: 0.59389853, z: 0.59389853}
+  m_LocalScale: {x: 0.7663557, y: 0.7663557, z: 0.7663557}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2095076052}
@@ -5020,7 +5055,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 489.82822, y: -1409}
+  m_AnchoredPosition: {x: 102.183586, y: -1409}
   m_SizeDelta: {x: 496, y: 232}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &737901555
@@ -6857,7 +6892,7 @@ RectTransform:
   m_GameObject: {fileID: 1064543453}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.59389853, y: 0.59389853, z: 0.59389853}
+  m_LocalScale: {x: 0.7663557, y: 0.7663557, z: 0.7663557}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 230764552}
@@ -6908,7 +6943,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -254.12967, y: -1531}
+  m_AnchoredPosition: {x: -546.7268, y: -1531}
   m_SizeDelta: {x: 441, y: 102}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &1127141859
@@ -8750,6 +8785,20 @@ MonoBehaviour:
   newHighScore: {fileID: 1359133459}
   rewardRow: {fileID: 1070113784}
   tryAgain: {fileID: 726713624}
+  highScoreEvent:
+    Guid:
+      Data1: -1278354552
+      Data2: 1172035855
+      Data3: -1559734615
+      Data4: 1446160631
+    Path: event:/High_Score
+  receiveCoinEvent:
+    Guid:
+      Data1: -977754560
+      Data2: 1238887726
+      Data3: -117668461
+      Data4: -268414634
+    Path: event:/Recieve_Coin
 --- !u!224 &1573667838
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9009,7 +9058,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 308.85876, y: -1102}
+  m_AnchoredPosition: {x: -9.829839, y: -1102}
   m_SizeDelta: {x: 78, y: 579}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1623362509
